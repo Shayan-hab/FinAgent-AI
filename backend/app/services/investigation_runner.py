@@ -1,4 +1,4 @@
-"""Run specialized agents without LangGraph (Phase 5). Full graph in Phase 6."""
+"""Direct agent runner (Phase 5) + context helpers used by LangGraph (Phase 6)."""
 
 from __future__ import annotations
 

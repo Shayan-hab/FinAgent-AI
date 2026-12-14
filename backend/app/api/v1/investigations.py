@@ -1,18 +1,43 @@
-"""Investigation endpoints — Phase 5 runs agents; LangGraph arrives in Phase 6."""
+"""Investigation endpoints — LangGraph orchestration (Phase 6)."""
 
 from datetime import UTC, datetime
-from uuid import UUID, uuid4
+from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, status
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
 
 from app.core.deps import DbSession, RequireAnalystPlus
 from app.core.enums import InvestigationStatus
-from app.models.investigation import AgentExecutionLog, EvidenceRecord, Investigation, StrDraft
-from app.services.investigation_runner import build_context_from_db, run_investigation_agents
+from app.models.investigation import AgentExecutionLog, EvidenceRecord, Investigation
+from app.services.investigation_persist import thread_id_for_investigation
+from app.workflows.demo_scenarios import list_demo_scenarios
+from app.workflows.graph import get_compiled_graph
+from app.workflows.runner import (
+    get_job_status,
+    get_workflow_snapshot,
+    resume_investigation,
+    run_investigation_graph_sync,
+    start_investigation_background,
+)
 
 router = APIRouter()
+
+
+class StartInvestigationBody(BaseModel):
+    mode: str = Field(default="sync", description="sync | background")
+    demo_scenario_id: str | None = None
+
+
+class ResumeInvestigationBody(BaseModel):
+    action: str = Field(description="approve|reject|edit|reinvestigate|escalate|inconclusive")
+    comments: str | None = None
+    edits: dict | None = None
+
+
+@router.get("/demo-scenarios")
+def demo_scenarios(_: RequireAnalystPlus) -> dict:
+    return {"items": list_demo_scenarios()}
 
 
 @router.get("")
@@ -42,6 +67,7 @@ def list_investigations(
                 "initial_risk_score": i.initial_risk_score,
                 "investigation_status": i.investigation_status,
                 "investigation_risk_level": i.investigation_risk_level,
+                "langgraph_thread_id": i.langgraph_thread_id,
                 "created_at": i.created_at.isoformat(),
             }
             for i in rows
@@ -67,6 +93,7 @@ def get_investigation(investigation_id: UUID, db: DbSession, _: RequireAnalystPl
         "investigation_risk_level": inv.investigation_risk_level,
         "assigned_analyst_id": str(inv.assigned_analyst_id) if inv.assigned_analyst_id else None,
         "iteration_count": inv.iteration_count,
+        "langgraph_thread_id": inv.langgraph_thread_id,
         "created_at": inv.created_at.isoformat(),
         "updated_at": inv.updated_at.isoformat(),
         "five_questions": {
@@ -79,83 +106,33 @@ def get_investigation(investigation_id: UUID, db: DbSession, _: RequireAnalystPl
     }
 
 
-def _persist_agent_bundle(db: Session, inv: Investigation, bundle: dict) -> None:
-    now = datetime.now(UTC)
-    agent_keys = [
-        ("customer_behavior_agent", "customer_findings"),
-        ("ip_intelligence_agent", "ip_findings"),
-        ("device_investigation_agent", "device_findings"),
-        ("transaction_log_agent", "transaction_log_findings"),
-        ("fraud_correlation_agent", "correlation"),
-        ("str_generation_agent", "str_agent"),
-    ]
-    for agent_name, key in agent_keys:
-        payload = bundle.get(key) or {}
-        db.add(
-            AgentExecutionLog(
-                id=uuid4(),
-                investigation_id=inv.id,
-                agent_name=agent_name,
-                execution_status=payload.get("status", "completed"),
-                input_summary={"investigation_id": str(inv.id)},
-                output_summary={
-                    "findings": payload.get("findings"),
-                    "risk_indicators": payload.get("risk_indicators"),
-                    "confidence": payload.get("confidence"),
-                },
-                error_message="; ".join(payload.get("errors") or []) or None,
-                started_at=now,
-                completed_at=now,
-            )
-        )
-        for ev in payload.get("evidence") or []:
-            db.add(
-                EvidenceRecord(
-                    id=uuid4(),
-                    investigation_id=inv.id,
-                    agent_name=agent_name,
-                    evidence_type=ev.get("evidence_type", "unknown"),
-                    evidence_source=ev.get("evidence_source", "agent"),
-                    evidence_data=ev,
-                    evidence_timestamp=now,
-                    confidence=ev.get("confidence"),
-                    verification_status=ev.get("verification_status", "confirmed"),
-                )
-            )
-
-    draft = bundle.get("str_draft") or {}
-    db.add(
-        StrDraft(
-            id=uuid4(),
-            investigation_id=inv.id,
-            report_version=1,
-            report_content=draft,
-            report_markdown=None,
-            template_id=draft.get("template_id") or "pk_fmu_str_prep_v1",
-            report_status="draft",
-            filing_status="not_submitted",
-        )
-    )
-    corr = bundle.get("correlation") or {}
-    inv.investigation_risk_level = corr.get("investigation_risk_level")
-    inv.investigation_status = InvestigationStatus.AWAITING_REVIEW.value
-    inv.updated_at = now
-
-
 @router.post("/{investigation_id}/start")
-def start_investigation(investigation_id: UUID, db: DbSession, _: RequireAnalystPlus) -> dict:
+def start_investigation(
+    investigation_id: UUID,
+    db: DbSession,
+    _: RequireAnalystPlus,
+    body: StartInvestigationBody | None = None,
+) -> dict:
     inv = db.get(Investigation, investigation_id)
     if inv is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Investigation not found")
-    inv.investigation_status = InvestigationStatus.RUNNING.value
-    db.flush()
-    try:
-        ctx = build_context_from_db(
-            db, transaction_id=inv.transaction_id, investigation_id=inv.id
-        )
-        bundle = run_investigation_agents(db, ctx)
-        _persist_agent_bundle(db, inv, bundle)
+
+    payload = body or StartInvestigationBody()
+    mode = (payload.mode or "sync").lower()
+
+    if mode == "background":
+        inv.langgraph_thread_id = thread_id_for_investigation(inv.id)
+        inv.investigation_status = InvestigationStatus.RUNNING.value
+        inv.updated_at = datetime.now(UTC)
         db.commit()
+        return start_investigation_background(
+            investigation_id, demo_scenario_id=payload.demo_scenario_id
+        )
+
+    try:
+        return run_investigation_graph_sync(
+            db, inv, demo_scenario_id=payload.demo_scenario_id
+        )
     except Exception as exc:  # noqa: BLE001
         db.rollback()
         inv = db.get(Investigation, investigation_id)
@@ -164,18 +141,71 @@ def start_investigation(investigation_id: UUID, db: DbSession, _: RequireAnalyst
             db.commit()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Investigation agent run failed: {exc}",
+            detail=f"Investigation LangGraph run failed: {exc}",
         ) from exc
+
+
+@router.get("/{investigation_id}/workflow")
+def get_investigation_workflow(
+    investigation_id: UUID, db: DbSession, _: RequireAnalystPlus
+) -> dict:
+    inv = db.get(Investigation, investigation_id)
+    if inv is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Investigation not found")
+    thread_id = inv.langgraph_thread_id or thread_id_for_investigation(inv.id)
+    job = get_job_status(thread_id)
+    try:
+        snapshot = get_workflow_snapshot(thread_id, graph=get_compiled_graph())
+    except Exception as exc:  # noqa: BLE001
+        snapshot = {"error": str(exc), "thread_id": thread_id, "values": {}, "next": [], "interrupts": []}
+    return {
+        "investigation_id": str(investigation_id),
+        "investigation_status": inv.investigation_status,
+        "thread_id": thread_id,
+        "job": job,
+        "snapshot": snapshot,
+    }
+
+
+@router.post("/{investigation_id}/resume")
+def resume_investigation_endpoint(
+    investigation_id: UUID,
+    body: ResumeInvestigationBody,
+    db: DbSession,
+    _: RequireAnalystPlus,
+) -> dict:
+    """Resume HITL interrupt. Full STR approve/edit versioning arrives in Phase 7."""
+    inv = db.get(Investigation, investigation_id)
+    if inv is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Investigation not found")
+    thread_id = inv.langgraph_thread_id or thread_id_for_investigation(inv.id)
+    decision = {
+        "action": body.action,
+        "comments": body.comments,
+        "edits": body.edits,
+    }
+    try:
+        outcome = resume_investigation(thread_id, decision, graph=get_compiled_graph())
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Unable to resume workflow: {exc}",
+        ) from exc
+
+    bundle = outcome["bundle"]
+    inv.investigation_status = bundle.get("investigation_status") or inv.investigation_status
+    inv.iteration_count = int(bundle.get("iteration_count") or inv.iteration_count or 0)
+    inv.updated_at = datetime.now(UTC)
+    db.commit()
 
     return {
         "investigation_id": str(investigation_id),
-        "status": InvestigationStatus.AWAITING_REVIEW.value,
-        "investigation_risk_level": bundle["correlation"].get("investigation_risk_level"),
-        "missing_evidence": bundle.get("missing_evidence"),
-        "needs_more_investigation": bundle.get("needs_more_investigation"),
-        "orchestration": "phase5_direct_runner",
-        "note": "LangGraph checkpointed orchestration arrives in Phase 6",
-        "str_draft_status": "draft",
+        "thread_id": thread_id,
+        "status": inv.investigation_status,
+        "interrupted": outcome["interrupted"],
+        "interrupts": outcome["interrupts"],
+        "analyst_decision": bundle.get("analyst_decision"),
+        "note": "HITL decision applied; STR versioning/approve UI completes in Phase 7",
     }
 
 

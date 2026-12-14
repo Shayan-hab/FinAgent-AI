@@ -30,3 +30,7 @@ lightgbm==4.5.0
 shap==0.46.0
 joblib==1.4.2
 kaggle==1.6.17
+
+# Phase 6 — LangGraph orchestration
+langgraph==1.1.10
+langgraph-checkpoint==2.1.2

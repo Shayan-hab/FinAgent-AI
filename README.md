@@ -22,7 +22,8 @@ The platform answers five questions on every suspicious case:
 | Redis feature store | Versioned keys, TTL, DB fallback, invalidation |
 | Ingest scoring | Uses Redis/Postgres feature overlay |
 | Feature APIs | `/api/v1/features/status`, customer cache, prediction cache |
-| Agents / LangGraph / frontend | Later phases |
+| Hybrid agents + LangGraph | Phases 5–6 (HITL interrupt, background runner) |
+| STR HITL polish / frontend | Phases 7–8 |
 | Regulatory claim | **None** — not SBP/FMU approved |
 
 ### Phase 3 — train & verify
