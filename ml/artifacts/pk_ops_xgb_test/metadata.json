@@ -1,0 +1,33 @@
+{
+  "model_name": "xgboost",
+  "model_version": "1.0.0",
+  "artifact_id": "pk_ops_xgb_test",
+  "dataset_id": "pk_synthetic_v1",
+  "data_tier": "C",
+  "trained_at": "2026-12-14T12:44:41.812324+00:00",
+  "n_train": 900,
+  "n_test": 300,
+  "currency": "PKR",
+  "feature_columns": [
+    "transaction_amount_pkr",
+    "customer_average_transaction_amount",
+    "customer_transaction_velocity",
+    "transaction_amount_deviation",
+    "account_age_days",
+    "failed_login_count",
+    "otp_failure_count",
+    "new_device_indicator",
+    "device_first_seen",
+    "ip_first_seen",
+    "beneficiary_first_seen",
+    "unusual_transaction_hour",
+    "unusual_location_indicator",
+    "account_transfer_frequency",
+    "beneficiary_count_24h",
+    "previous_suspicious_activity",
+    "channel_code",
+    "rail_code",
+    "txn_type_code",
+    "relationship_code"
+  ]
+}

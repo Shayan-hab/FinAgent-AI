@@ -1,0 +1,54 @@
+# Environment & secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+backend/.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# ML artifacts & datasets (keep metadata/evaluation JSON; ignore model binaries)
+ml/datasets/**
+!ml/datasets/.gitkeep
+ml/artifacts/**
+!ml/artifacts/**/
+!ml/artifacts/**/metadata.json
+!ml/artifacts/**/evaluation.json
+!ml/artifacts/.gitkeep
+*.joblib
+*.pkl
+*.pickle
+
+# Node / frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.log
+npm-debug.log*
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Docker / local volumes
+postgres_data/
+redis_data/
+
+# Test / coverage
+coverage/
+.tox/
