@@ -26,6 +26,12 @@ def get_redis() -> Redis:
     return _redis
 
 
+def set_redis_client(client: Redis | None) -> None:
+    """Override Redis client (tests) or reset with None."""
+    global _redis
+    _redis = client
+
+
 def ping_redis() -> bool:
     try:
         return bool(get_redis().ping())

@@ -14,15 +14,14 @@ The platform answers five questions on every suspicious case:
 
 ---
 
-## Current status: Phase 3 ML + Pakistan synthetic data
+## Current status: Phase 4 Redis feature store
 
 | Check | Result |
 |-------|--------|
-| Backend + auth | Phase 2 complete |
-| Tier C PK synthetic generator | Scenarios S1–S8, seeded |
-| Ops model `pk_ops_xgb_v1` | Trained; real `/ml/predict` scores |
-| PaySim research pipeline | Download/train scripts ready (needs Kaggle CSV) |
-| Transaction ingest | Scores + opens investigation on threshold |
+| Backend + auth + ML | Phases 2–3 complete |
+| Redis feature store | Versioned keys, TTL, DB fallback, invalidation |
+| Ingest scoring | Uses Redis/Postgres feature overlay |
+| Feature APIs | `/api/v1/features/status`, customer cache, prediction cache |
 | Agents / LangGraph / frontend | Later phases |
 | Regulatory claim | **None** — not SBP/FMU approved |
 

@@ -120,12 +120,19 @@ Legacy name `sar_reports` will **not** be used in schema.
 
 ## Redis keys (versioned)
 
-Same patterns as before, plus:
+Implemented in `backend/app/services/feature_store/`:
 
-- `customer:{id}:beneficiaries:v1`  
-- `customer:{id}:channel_stats:v1`  
+| Key | TTL | Purpose |
+|-----|-----|---------|
+| `customer:{id}:features:v1` | 15m | Scoring feature snapshot |
+| `customer:{id}:recent_transactions:v1` | 5m | Recent activity |
+| `customer:{id}:known_devices:v1` | 30m | Device history |
+| `customer:{id}:beneficiaries:v1` | 30m | Known beneficiaries |
+| `customer:{id}:channel_stats:v1` | 15m | Channel mix stats |
+| `ip:{ip}:reputation:v1` | 1h | Threat intel cache |
+| `transaction:{id}:prediction:v1` | 24h | Prediction cache |
 
-TTL policies unchanged in spirit (minutes–hours). Postgres remains source of truth.
+Rules: schema version in key; miss → Postgres; invalidate customer keys after ingest; Postgres remains source of truth.
 
 ---
 

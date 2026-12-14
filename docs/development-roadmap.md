@@ -50,7 +50,14 @@
 
 ## Phase 4 — Redis feature store
 
-PK feature keys, TTL, invalidation, DB fallback.
+**Status: implemented**
+
+- [x] Versioned keys (`:v1`) + TTL policies  
+- [x] FeatureStore with Postgres fallback builders  
+- [x] Ingest path uses Redis/Postgres overlay for scoring  
+- [x] Prediction cache + customer cache invalidation after ingest  
+- [x] `/api/v1/features/*` inspect/invalidate endpoints  
+- [x] fakeredis unit tests
 
 ---
 

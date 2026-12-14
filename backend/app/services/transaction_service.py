@@ -1,4 +1,4 @@
-"""Transaction ingest: persist, score, optionally open investigation."""
+"""Transaction ingest: persist, score via feature store, optionally open investigation."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from app.models.investigation import Investigation
 from app.models.transaction import FraudPrediction, Transaction
 from app.schemas.transactions import TransactionCreate
 from app.services.audit_service import write_audit
+from app.services.feature_store import get_feature_store
 
 
 class IngestError(Exception):
@@ -73,28 +74,43 @@ def ingest_transaction(
     db.add(txn)
     db.flush()
 
-    feature_payload = {
-        "transaction_id": str(txn.id),
-        "amount": float(txn.amount_pkr),
-        "transaction_amount_pkr": float(txn.amount_pkr),
-        "transaction_channel": txn.transaction_channel,
-        "payment_rail": txn.payment_rail,
-        "transaction_type": txn.transaction_type,
-        "customer_average_transaction_amount": payload.customer_average_transaction_amount,
-        "customer_transaction_velocity": payload.customer_transaction_velocity,
-        "failed_login_count": payload.failed_login_count,
-        "otp_failure_count": payload.otp_failure_count,
-        "new_device_indicator": payload.new_device_indicator,
-        "ip_first_seen": payload.ip_first_seen,
-        "beneficiary_first_seen": payload.beneficiary_first_seen,
-        "unusual_transaction_hour": payload.unusual_transaction_hour,
-        "unusual_location_indicator": payload.unusual_location_indicator,
-        "account_transfer_frequency": payload.account_transfer_frequency,
-        "beneficiary_count_24h": payload.beneficiary_count_24h,
-        "previous_suspicious_activity": payload.previous_suspicious_activity,
-        "account_age_days": payload.account_age_days,
-        "sender_receiver_relationship": payload.sender_receiver_relationship,
+    store = get_feature_store()
+    # Explicit non-null payload fields override Redis/Postgres-derived features (demo/tests).
+    override_fields = [
+        "customer_average_transaction_amount",
+        "customer_transaction_velocity",
+        "failed_login_count",
+        "otp_failure_count",
+        "new_device_indicator",
+        "ip_first_seen",
+        "beneficiary_first_seen",
+        "unusual_transaction_hour",
+        "unusual_location_indicator",
+        "account_transfer_frequency",
+        "beneficiary_count_24h",
+        "previous_suspicious_activity",
+        "account_age_days",
+        "sender_receiver_relationship",
+    ]
+    overrides = {
+        name: getattr(payload, name) for name in override_fields if getattr(payload, name) is not None
     }
+
+    feature_payload = store.scoring_feature_overlay(
+        db,
+        payload.customer_id,
+        amount_pkr=float(txn.amount_pkr),
+        transaction_channel=txn.transaction_channel,
+        payment_rail=txn.payment_rail,
+        transaction_type=txn.transaction_type,
+        as_of=txn.timestamp,
+        device_fingerprint=txn.device_fingerprint,
+        source_ip=txn.source_ip,
+        beneficiary_account_ref=txn.beneficiary_account_ref,
+        request_overrides=overrides,
+    )
+    feature_payload["transaction_id"] = str(txn.id)
+
     try:
         prediction = predict_ops(feature_payload)
     except ModelNotAvailableError as exc:
@@ -112,7 +128,11 @@ def ingest_transaction(
         fraud_probability=Decimal(str(prediction["fraud_probability"])),
         risk_score=prediction["risk_score"],
         predicted_class=prediction["prediction"],
-        feature_explanations={"top_features": prediction["top_features"]},
+        feature_explanations={
+            "top_features": prediction["top_features"],
+            "feature_source": feature_payload.get("feature_source"),
+            "feature_cache_hit": feature_payload.get("feature_cache_hit"),
+        },
     )
     db.add(fp)
 
@@ -139,16 +159,24 @@ def ingest_transaction(
         details={
             "risk_score": prediction["risk_score"],
             "investigation_triggered": investigation_triggered,
+            "feature_source": feature_payload.get("feature_source"),
+            "feature_cache_hit": feature_payload.get("feature_cache_hit"),
         },
         correlation_id=correlation_id,
     )
     db.commit()
     db.refresh(txn)
 
+    # Cache prediction; invalidate customer feature caches so next score sees this txn
+    store.cache_prediction(txn.id, prediction)
+    store.invalidate_customer(txn.customer_id)
+
     return {
         "transaction_id": str(txn.id),
         "transaction_reference": txn.transaction_reference,
         "prediction": prediction,
+        "feature_source": feature_payload.get("feature_source"),
+        "feature_cache_hit": feature_payload.get("feature_cache_hit"),
         "investigation_triggered": investigation_triggered,
         "investigation_id": str(investigation.id) if investigation else None,
         "investigation_status": investigation.investigation_status if investigation else None,

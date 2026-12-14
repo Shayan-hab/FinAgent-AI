@@ -4,7 +4,7 @@
   "artifact_id": "pk_ops_xgb_test",
   "dataset_id": "pk_synthetic_v1",
   "data_tier": "C",
-  "trained_at": "2026-12-14T12:44:41.812324+00:00",
+  "trained_at": "2026-12-14T12:57:12.387965+00:00",
   "n_train": 900,
   "n_test": 300,
   "currency": "PKR",
