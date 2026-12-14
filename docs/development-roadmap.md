@@ -99,6 +99,8 @@ OTel, LangSmith optional, masking, rate limits, prompt-injection hardening.
 
 E2E: login → Raast/IBFT txn → ML → agents → evidence → STR draft → analyst decision → audit.
 
+**Delivered:** `tests/test_e2e_investigation_flow.py`, full `docker compose` (postgres/redis/backend/frontend), [handover.md](handover.md).
+
 ---
 
 ## Sequencing constraint

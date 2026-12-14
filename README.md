@@ -14,16 +14,17 @@ The platform answers five questions on every suspicious case:
 
 ---
 
-## Current status: Phase 9 observability & security
+## Current status: Phase 10 complete (handover-ready)
 
 | Check | Result |
 |-------|--------|
-| Backend + auth + ML | Phases 2–3 complete |
-| Redis feature store | Versioned keys, TTL, DB fallback, invalidation |
+| Backend + auth + ML | Phases 2–3 |
+| Redis feature store | Phase 4 |
 | Hybrid agents + LangGraph | Phases 5–6 |
 | STR drafts + HITL | Phase 7 |
 | Frontend workbench | Phase 8 |
-| Observability & security | Phase 9 — OTel (optional), LangSmith flag, PII masking, rate limits, prompt-injection hardening |
+| Observability & security | Phase 9 |
+| E2E + Docker + handover | Phase 10 — full compose (API + UI), `pytest -m e2e`, [handover.md](docs/handover.md) |
 | Regulatory claim | **None** — not SBP/FMU approved |
 
 ### Phase 3 — train & verify
@@ -59,22 +60,38 @@ uvicorn app.main:app --reload --port 8000
 # POST /api/v1/auth/login  admin@example.com / ChangeMeAdmin123!
 ```
 
-Or full stack: `docker compose up --build` (runs migrate + seed + API).
+### Full stack (Phase 10)
 
-### Phase 8 — frontend workbench
+```powershell
+cd C:\Users\Dell\Desktop\FinAgent-AI
+docker compose up --build
+# UI  http://localhost:8080
+# API http://localhost:8000/docs
+# Login: analyst@example.com / ChangeMeAnalyst123!
+```
+
+### Phase 8 — frontend (dev)
 
 ```powershell
 cd C:\Users\Dell\Desktop\FinAgent-AI\frontend
 npm install
 npm run dev
-# http://localhost:5173  (proxies /api → :8000)
-# Login: analyst@example.com / ChangeMeAnalyst123!
+# http://127.0.0.1:5173  (proxies /api → :8000)
+```
+
+### E2E test
+
+```powershell
+cd backend
+.\.venv\Scripts\pytest -m e2e -q
+# or: python -m scripts.run_e2e
 ```
 
 ### Core docs
 
 | Doc | Purpose |
 |-----|---------|
+| [handover.md](docs/handover.md) | **Start here for operators / handoff** |
 | [feasibility-study.md](docs/feasibility-study.md) | What we will / will not build |
 | [pakistan-banking-data.md](docs/pakistan-banking-data.md) | Tiers A–D, licenses, generator, features |
 | [architecture.md](docs/architecture.md) | Modular monolith + hybrid agents |
@@ -85,7 +102,7 @@ npm run dev
 | [development-roadmap.md](docs/development-roadmap.md) | Phases 2–10 |
 | [security.md](docs/security.md) | Security + disclaimers |
 
-**Next:** Phase 10 (E2E tests + Docker + handover) or request changes.
+Platform phases **1–10 are complete**. Use [handover.md](docs/handover.md) for runbooks and known limitations.
 
 ---
 

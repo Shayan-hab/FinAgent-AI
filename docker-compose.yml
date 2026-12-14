@@ -35,6 +35,12 @@ services:
       DATABASE_URL: postgresql+psycopg://finagent:finagent_dev_password@postgres:5432/finagent
       REDIS_URL: redis://redis:6379/0
       POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      ML_MODEL_DIR: /ml/artifacts
+      CORS_ORIGINS: http://localhost:5173,http://localhost:8080,http://127.0.0.1:8080
+      RATE_LIMIT_ENABLED: "true"
+      OTEL_ENABLED: "false"
+      LANGSMITH_TRACING: "false"
     ports:
       - "8000:8000"
     depends_on:
@@ -49,6 +55,14 @@ services:
     volumes:
       - ./backend:/app
       - ./ml:/ml
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
 
 volumes:
   postgres_data:
