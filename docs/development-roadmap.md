@@ -101,6 +101,12 @@ Do **not** block the platform on completing all four research dataset pipelines.
 
 ---
 
+## GitHub sync policy
+
+Remote: https://github.com/Shayan-hab/FinAgent-AI  
+
+After each completed phase, commit and push to `main` so the GitHub repo stays current with local work.
+
 ## Approval gate
 
-Reply **`Proceed with Phase 2`** after reviewing the feasibility study and Pakistan data doc, or request changes.
+Reply **`Proceed with Phase 4`** (or the next phase) when ready.
