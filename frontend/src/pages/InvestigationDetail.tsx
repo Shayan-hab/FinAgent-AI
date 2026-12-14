@@ -15,30 +15,39 @@ import {
 const QUESTIONS = [
   {
     key: 'ml',
-    title: '1. Why did ML flag this?',
-    hint: 'Initial risk score, model artifact, and prediction features from the linked transaction.',
+    title: '1. Why was this payment flagged?',
+    hint: 'Initial model risk score that opened the case.',
   },
   {
     key: 'agents',
-    title: '2. What did agents discover?',
-    hint: 'Customer, IP, device, and transaction/auth agent findings.',
+    title: '2. What did the investigation agents find?',
+    hint: 'Customer, IP, device, and transaction findings.',
   },
   {
     key: 'evidence',
-    title: '3. What supports or contradicts?',
-    hint: 'Evidence rows with verification_status suspicious vs confirmed.',
+    title: '3. What evidence supports or contradicts suspicion?',
+    hint: 'Suspicious signals versus confirmed context.',
   },
   {
     key: 'assessment',
     title: '4. Why this assessment?',
-    hint: 'Correlation risk level and rule indicators from the fraud correlation agent.',
+    hint: 'Correlation outcome and investigation risk level.',
   },
   {
     key: 'review',
-    title: '5. What should the analyst review?',
-    hint: 'STR draft checklist, missing evidence, and HITL actions.',
+    title: '5. What should you review before deciding?',
+    hint: 'STR draft status and next analyst action.',
   },
 ]
+
+function findingLines(summary: Record<string, unknown> | null): string[] {
+  if (!summary) return []
+  const findings = summary.findings
+  if (Array.isArray(findings)) return findings.map(String).slice(0, 6)
+  const indicators = summary.risk_indicators
+  if (Array.isArray(indicators)) return indicators.map(String).slice(0, 6)
+  return []
+}
 
 export function InvestigationDetailPage() {
   const { id } = useParams()
@@ -73,8 +82,8 @@ export function InvestigationDetailPage() {
     setBusy(true)
     setMessage(null)
     try {
-      const result = await investigationsApi.start(id, 'sync')
-      setMessage(`Orchestration: ${String(result.orchestration ?? 'langgraph')} → ${String(result.status)}`)
+      await investigationsApi.start(id, 'sync')
+      setMessage('Investigation run completed. Review the five questions below.')
       await load()
     } catch (err) {
       setMessage(String((err as Error).message || err))
@@ -83,8 +92,8 @@ export function InvestigationDetailPage() {
     }
   }
 
-  if (error) return <EmptyState title="Investigation not found" detail={error} />
-  if (!inv) return <p className="text-sm text-[var(--muted)]">Loading…</p>
+  if (error) return <EmptyState title="Case not found" detail={error} />
+  if (!inv) return <p className="text-sm text-[var(--muted)]">Loading case…</p>
 
   const correlation = agents.find((a) => a.agent_name.includes('correlation'))
   const supporting = evidence.filter((e) => e.verification_status === 'suspicious')
@@ -95,112 +104,112 @@ export function InvestigationDetailPage() {
     <div>
       <PageHeader
         title={inv.investigation_reference}
-        subtitle={`Status ${inv.investigation_status.replaceAll('_', ' ')} · iteration ${inv.iteration_count}`}
+        subtitle="Evidence-backed case view for analyst decisioning."
         actions={
           <>
-            <Link to="/investigations" className="text-sm text-[var(--teal)] hover:underline">
+            <Link to="/investigations" className="btn btn-secondary">
               Back
             </Link>
-            <button
-              type="button"
-              disabled={busy}
-              onClick={startInvestigation}
-              className="bg-[var(--ink)] px-4 py-2 text-sm font-medium text-[var(--sand)] hover:bg-[var(--ink-soft)] disabled:opacity-60"
-            >
-              {busy ? 'Running…' : 'Start / re-run agents'}
+            <button type="button" disabled={busy} onClick={startInvestigation} className="btn btn-primary">
+              {busy ? 'Running…' : agents.length ? 'Re-run investigation' : 'Start investigation'}
             </button>
             {latestDraft ? (
-              <Link
-                to={`/reports/${latestDraft.id}`}
-                className="border border-[var(--ink)] px-4 py-2 text-sm font-medium text-[var(--ink)] hover:bg-white/50"
-              >
-                Open STR draft v{latestDraft.report_version}
+              <Link to={`/reports/${latestDraft.id}`} className="btn btn-accent">
+                Open STR draft
               </Link>
             ) : null}
           </>
         }
       />
 
-      <div className="mb-4 flex flex-wrap gap-3 text-sm">
+      <div className="mb-5 flex flex-wrap items-center gap-2">
         <StatusBadge value={inv.investigation_status} />
         <StatusBadge value={inv.investigation_risk_level} />
-        <span className="mono text-[var(--muted)]">score {inv.initial_risk_score}</span>
+        <span className="mono text-sm text-[var(--muted)]">Score {inv.initial_risk_score}</span>
       </div>
-      {message ? <p className="mb-4 text-sm text-[var(--teal)]">{message}</p> : null}
+      {message ? (
+        <p className="mb-5 rounded-lg border border-[var(--line)] bg-white px-4 py-3 text-sm text-[var(--navy)]">
+          {message}
+        </p>
+      ) : null}
 
       <div className="space-y-4">
         {QUESTIONS.map((q) => (
-          <section key={q.key} className="surface px-5 py-4">
-            <h2 className="text-lg font-semibold">{q.title}</h2>
+          <section key={q.key} className="panel px-5 py-5">
+            <h2 className="text-lg font-bold text-[var(--navy)]">{q.title}</h2>
             <p className="mt-1 text-sm text-[var(--muted)]">{q.hint}</p>
 
             {q.key === 'ml' ? (
-              <div className="mt-3 text-sm">
+              <div className="mt-4 text-sm">
                 <p>
-                  Initial risk score: <span className="mono font-medium">{inv.initial_risk_score}</span>
+                  Initial risk score:{' '}
+                  <span className="mono text-base font-bold">{inv.initial_risk_score}</span>
                 </p>
-                <p className="mt-1 text-[var(--muted)]">
-                  Linked transaction:{' '}
-                  <Link className="text-[var(--teal)] hover:underline" to={`/transactions/${inv.transaction_id}`}>
-                    {inv.transaction_id.slice(0, 8)}…
-                  </Link>
-                </p>
-                <p className="mt-2 text-xs text-[var(--muted)]">
-                  {inv.five_questions?.ml_explanation}
-                </p>
+                <Link className="link-accent mt-2 inline-block" to={`/transactions/${inv.transaction_id}`}>
+                  View linked payment
+                </Link>
               </div>
             ) : null}
 
             {q.key === 'agents' ? (
-              <ul className="mt-3 space-y-3">
+              <ul className="mt-4 space-y-3">
                 {agents.length === 0 ? (
-                  <li className="text-sm text-[var(--muted)]">No agent logs yet — start the investigation.</li>
+                  <li className="text-sm text-[var(--muted)]">
+                    No agent results yet. Start the investigation to collect findings.
+                  </li>
                 ) : (
-                  agents.map((a) => (
-                    <li key={`${a.agent_name}-${a.started_at}`} className="border-t border-[var(--line)] pt-3 first:border-0 first:pt-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium">{a.agent_name}</span>
-                        <StatusBadge value={a.execution_status} />
-                      </div>
-                      <pre className="mono mt-2 overflow-x-auto whitespace-pre-wrap text-xs text-[var(--muted)]">
-                        {JSON.stringify(a.output_summary, null, 2)}
-                      </pre>
-                    </li>
-                  ))
+                  agents
+                    .filter((a) => !a.agent_name.includes('str_'))
+                    .map((a) => (
+                      <li
+                        key={`${a.agent_name}-${a.started_at}`}
+                        className="rounded-lg border border-[var(--line)] bg-[#fbfcfd] px-4 py-3"
+                      >
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-semibold capitalize">
+                            {a.agent_name.replaceAll('_', ' ')}
+                          </span>
+                          <StatusBadge value={a.execution_status} />
+                        </div>
+                        <ul className="mt-2 space-y-1 text-sm text-[var(--muted)]">
+                          {findingLines(a.output_summary).length ? (
+                            findingLines(a.output_summary).map((line) => <li key={line}>• {line}</li>)
+                          ) : (
+                            <li>No summary findings recorded.</li>
+                          )}
+                        </ul>
+                      </li>
+                    ))
                 )}
               </ul>
             ) : null}
 
             {q.key === 'evidence' ? (
-              <div className="mt-3 grid gap-4 md:grid-cols-2">
-                <div>
-                  <h3 className="text-sm font-medium text-[var(--signal)]">Supporting / suspicious</h3>
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
+                <div className="rounded-lg bg-[var(--warn-bg)] px-4 py-3">
+                  <h3 className="text-sm font-bold text-[var(--warn)]">Supporting signals</h3>
                   <ul className="mt-2 space-y-2 text-sm">
                     {supporting.length === 0 ? (
                       <li className="text-[var(--muted)]">None yet</li>
                     ) : (
-                      supporting.slice(0, 8).map((e) => (
+                      supporting.slice(0, 6).map((e) => (
                         <li key={e.id}>
-                          <span className="font-medium">{e.evidence_type}</span>
-                          <span className="text-[var(--muted)]"> · {e.agent_name}</span>
-                          <p className="text-xs text-[var(--muted)]">
-                            {String((e.evidence_data as { summary?: string }).summary ?? e.evidence_source)}
-                          </p>
+                          <span className="font-medium">{e.evidence_type.replaceAll('_', ' ')}</span>
+                          <span className="text-[var(--muted)]"> · {e.agent_name.replaceAll('_', ' ')}</span>
                         </li>
                       ))
                     )}
                   </ul>
                 </div>
-                <div>
-                  <h3 className="text-sm font-medium text-[var(--ok)]">Confirmed / contextual</h3>
+                <div className="rounded-lg bg-[var(--accent-soft)] px-4 py-3">
+                  <h3 className="text-sm font-bold text-[var(--accent)]">Contextual evidence</h3>
                   <ul className="mt-2 space-y-2 text-sm">
                     {confirming.length === 0 ? (
                       <li className="text-[var(--muted)]">None yet</li>
                     ) : (
-                      confirming.slice(0, 8).map((e) => (
+                      confirming.slice(0, 6).map((e) => (
                         <li key={e.id}>
-                          <span className="font-medium">{e.evidence_type}</span>
-                          <span className="text-[var(--muted)]"> · {e.agent_name}</span>
+                          <span className="font-medium">{e.evidence_type.replaceAll('_', ' ')}</span>
                         </li>
                       ))
                     )}
@@ -210,43 +219,46 @@ export function InvestigationDetailPage() {
             ) : null}
 
             {q.key === 'assessment' ? (
-              <div className="mt-3 text-sm">
-                <p>
-                  Investigation risk:{' '}
-                  <StatusBadge value={inv.investigation_risk_level} />
+              <div className="mt-4 text-sm">
+                <p className="mb-3">
+                  Investigation risk: <StatusBadge value={inv.investigation_risk_level} />
                 </p>
                 {correlation?.output_summary ? (
-                  <pre className="mono mt-3 overflow-x-auto whitespace-pre-wrap text-xs text-[var(--muted)]">
-                    {JSON.stringify(correlation.output_summary, null, 2)}
-                  </pre>
+                  <ul className="space-y-1 text-[var(--muted)]">
+                    {findingLines(correlation.output_summary).map((line) => (
+                      <li key={line}>• {line}</li>
+                    ))}
+                    {Array.isArray(correlation.output_summary.risk_indicators)
+                      ? (correlation.output_summary.risk_indicators as unknown[])
+                          .map(String)
+                          .slice(0, 6)
+                          .map((ind) => <li key={ind}>• Rule / indicator: {ind}</li>)
+                      : null}
+                  </ul>
                 ) : (
-                  <p className="mt-2 text-[var(--muted)]">Correlation output appears after agents run.</p>
+                  <p className="text-[var(--muted)]">Assessment appears after agents complete.</p>
                 )}
               </div>
             ) : null}
 
             {q.key === 'review' ? (
-              <div className="mt-3 text-sm">
+              <div className="mt-4 text-sm">
                 {latestDraft ? (
                   <>
-                    <p>
-                      Latest STR draft v{latestDraft.report_version}{' '}
-                      <StatusBadge value={latestDraft.report_status} />{' '}
-                      <StatusBadge value={latestDraft.filing_status} />
-                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span>Latest STR draft v{latestDraft.report_version}</span>
+                      <StatusBadge value={latestDraft.report_status} />
+                    </div>
                     <p className="mt-2 text-[var(--muted)]">
-                      Filing status stays <span className="mono">not_submitted</span> — FinAgent-AI never auto-files with FMU.
+                      Review the draft checklist, then take an analyst decision in STR Review.
                     </p>
-                    <Link
-                      to={`/reports/${latestDraft.id}`}
-                      className="mt-3 inline-block text-[var(--teal)] hover:underline"
-                    >
-                      Review STR draft →
+                    <Link to={`/reports/${latestDraft.id}`} className="btn btn-accent mt-4">
+                      Continue to STR review
                     </Link>
                   </>
                 ) : (
                   <p className="text-[var(--muted)]">
-                    No STR draft yet. Start the investigation to generate a preparation draft.
+                    No STR draft yet. Start the investigation to generate one.
                   </p>
                 )}
               </div>

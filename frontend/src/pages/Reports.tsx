@@ -8,7 +8,6 @@ import { reportsApi, type StrDraftRow } from '../lib/api'
 export function ReportsPage() {
   const [status, setStatus] = useState('draft')
   const [items, setItems] = useState<StrDraftRow[]>([])
-  const [disclaimer, setDisclaimer] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -18,7 +17,6 @@ export function ReportsPage() {
       .list({ report_status: status || undefined })
       .then((res) => {
         setItems(res.items)
-        setDisclaimer(res.disclaimer)
         setError(null)
       })
       .catch((err) => setError(String(err.message || err)))
@@ -29,12 +27,17 @@ export function ReportsPage() {
     <div>
       <PageHeader
         title="STR Review"
-        subtitle="Pakistan STR preparation drafts — not SAR. Approve for internal disposition only; never auto-submitted to FMU."
+        subtitle="Suspicious Transaction Report preparation drafts for human decisioning."
+        actions={
+          <Link to="/guide" className="btn btn-secondary">
+            STR workflow guide
+          </Link>
+        }
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
+      <div className="mb-5 flex flex-wrap items-center gap-3">
         <select
-          className="border border-[var(--line)] bg-white/70 px-3 py-2 text-sm"
+          className="field !w-auto min-w-[180px]"
           value={status}
           onChange={(e) => setStatus(e.target.value)}
         >
@@ -44,51 +47,56 @@ export function ReportsPage() {
           <option value="superseded">Superseded</option>
           <option value="">All</option>
         </select>
-        {disclaimer ? <p className="text-xs text-[var(--muted)]">{disclaimer}</p> : null}
+        <p className="text-sm text-[var(--muted)]">
+          Drafts stay internal until your compliance process files externally.
+        </p>
       </div>
 
-      {error ? <EmptyState title="Could not load STR drafts" detail={error} /> : null}
-      {loading ? <p className="text-sm text-[var(--muted)]">Loading…</p> : null}
+      {error ? <EmptyState title="Unable to load STR drafts" detail={error} /> : null}
+      {loading ? <p className="text-sm text-[var(--muted)]">Loading drafts…</p> : null}
       {!loading && !error && items.length === 0 ? (
-        <EmptyState title="No STR drafts in this filter" detail="Run an investigation to generate a draft." />
+        <EmptyState
+          title="No drafts in this filter"
+          detail="Run an investigation to generate an STR preparation draft."
+        />
       ) : null}
 
       {items.length > 0 ? (
-        <div className="surface overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="border-b border-[var(--line)] text-[var(--muted)]">
+        <div className="table-wrap">
+          <table className="data-table min-w-[760px]">
+            <thead>
               <tr>
-                <th className="px-4 py-3 font-medium">Draft</th>
-                <th className="px-4 py-3 font-medium">Version</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Filing</th>
-                <th className="px-4 py-3 font-medium">Generated</th>
+                <th>Draft</th>
+                <th>Version</th>
+                <th>Status</th>
+                <th>Filing</th>
+                <th>Generated</th>
               </tr>
             </thead>
             <tbody>
               {items.map((r) => (
-                <tr key={r.id} className="border-b border-[var(--line)] last:border-0">
-                  <td className="px-4 py-3">
-                    <Link to={`/reports/${r.id}`} className="font-medium text-[var(--teal)] hover:underline">
-                      {r.id.slice(0, 8)}…
+                <tr key={r.id}>
+                  <td>
+                    <Link to={`/reports/${r.id}`} className="link-accent">
+                      Review draft
                     </Link>
                     <div className="mt-1">
                       <Link
                         to={`/investigations/${r.investigation_id}`}
                         className="text-xs text-[var(--muted)] hover:underline"
                       >
-                        Investigation {r.investigation_id.slice(0, 8)}…
+                        Linked investigation
                       </Link>
                     </div>
                   </td>
-                  <td className="mono px-4 py-3">v{r.report_version}</td>
-                  <td className="px-4 py-3">
+                  <td className="mono font-medium">v{r.report_version}</td>
+                  <td>
                     <StatusBadge value={r.report_status} />
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <StatusBadge value={r.filing_status} />
                   </td>
-                  <td className="mono px-4 py-3 text-[var(--muted)]">
+                  <td className="mono text-[var(--muted)]">
                     {new Date(r.generated_at).toLocaleString()}
                   </td>
                 </tr>

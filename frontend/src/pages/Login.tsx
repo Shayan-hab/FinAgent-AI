@@ -1,13 +1,13 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { ApiError } from '../lib/api'
 import { useAuth } from '../lib/auth'
 
 export function LoginPage() {
   const { user, loading, login } = useAuth()
   const navigate = useNavigate()
-  const [email, setEmail] = useState('analyst@example.com')
-  const [password, setPassword] = useState('ChangeMeAnalyst123!')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -21,65 +21,89 @@ export function LoginPage() {
       await login(email, password)
       navigate('/', { replace: true })
     } catch (err) {
-      setError(err instanceof ApiError ? String(err.detail) : 'Login failed')
+      setError(err instanceof ApiError ? 'Invalid email or password.' : 'Unable to sign in right now.')
     } finally {
       setSubmitting(false)
     }
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center px-4 py-10">
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -left-20 top-10 h-72 w-72 rounded-full bg-[rgba(26,107,106,0.2)] blur-3xl" />
-        <div className="absolute bottom-0 right-0 h-80 w-80 rounded-full bg-[rgba(196,123,45,0.18)] blur-3xl" />
-      </div>
-
-      <div className="relative w-full max-w-md">
-        <p className="brand-mark text-center text-4xl font-semibold tracking-tight text-[var(--ink)]">
-          FinAgent-AI
-        </p>
-        <p className="mt-2 text-center text-sm text-[var(--muted)]">
-          Pakistan-calibrated fraud investigation. STR drafts only — never auto-filed with FMU.
-        </p>
-
-        <form onSubmit={onSubmit} className="surface mt-8 px-6 py-7">
-          <label className="block text-sm font-medium">
-            Email
-            <input
-              className="mt-1.5 w-full border border-[var(--line)] bg-white/70 px-3 py-2 outline-none focus:border-[var(--teal)]"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="username"
-              required
-            />
-          </label>
-          <label className="mt-4 block text-sm font-medium">
-            Password
-            <input
-              className="mt-1.5 w-full border border-[var(--line)] bg-white/70 px-3 py-2 outline-none focus:border-[var(--teal)]"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete="current-password"
-              required
-            />
-          </label>
-          {error ? (
-            <p className="mt-3 text-sm text-[var(--danger)]">{error}</p>
-          ) : null}
-          <button
-            type="submit"
-            disabled={submitting}
-            className="mt-6 w-full bg-[var(--ink)] px-4 py-2.5 text-sm font-medium text-[var(--sand)] transition hover:bg-[var(--ink-soft)] disabled:opacity-60"
-          >
-            {submitting ? 'Signing in…' : 'Sign in'}
-          </button>
-          <p className="mt-4 text-xs text-[var(--muted)]">
-            Demo analyst: analyst@example.com / ChangeMeAnalyst123!
+    <div className="grid min-h-screen lg:grid-cols-[1.05fr_0.95fr]">
+      <section className="relative hidden overflow-hidden bg-[var(--navy)] text-[#eef4f7] lg:flex lg:flex-col lg:justify-between lg:px-12 lg:py-12">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(14,124,102,0.35),transparent_45%),radial-gradient(circle_at_85%_80%,rgba(29,69,88,0.55),transparent_40%)]" />
+        <div className="relative">
+          <p className="brand-mark text-4xl font-extrabold tracking-tight">FinAgent-AI</p>
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-[rgba(238,244,247,0.7)]">
+            Enterprise fraud investigation for Pakistani digital payments — Raast, IBFT, ATM, and more.
           </p>
-        </form>
-      </div>
+        </div>
+        <div className="relative max-w-lg">
+          <h1 className="brand-mark text-4xl font-extrabold leading-tight tracking-tight xl:text-5xl">
+            Investigate with evidence. Decide with confidence.
+          </h1>
+          <p className="mt-5 text-[0.95rem] leading-relaxed text-[rgba(238,244,247,0.72)]">
+            Score payments, run specialist agents, review STR preparation drafts, and keep every
+            compliance decision under human control.
+          </p>
+        </div>
+        <p className="relative text-xs text-[rgba(238,244,247,0.45)]">
+          Secure analyst access · Draft STR workflow · No automatic regulatory filing
+        </p>
+      </section>
+
+      <section className="flex items-center justify-center px-4 py-10">
+        <div className="w-full max-w-[420px] animate-in">
+          <div className="mb-8 lg:hidden">
+            <p className="brand-mark text-3xl font-extrabold text-[var(--navy)]">FinAgent-AI</p>
+            <p className="mt-2 text-sm text-[var(--muted)]">Fraud investigation workbench</p>
+          </div>
+
+          <div className="panel px-6 py-7 sm:px-8">
+            <h2 className="text-xl font-bold text-[var(--navy)]">Sign in</h2>
+            <p className="mt-1 text-sm text-[var(--muted)]">
+              Use your bank-issued analyst credentials.
+            </p>
+
+            <form onSubmit={onSubmit} className="mt-6 space-y-4">
+              <label className="label">
+                Work email
+                <input
+                  className="field mt-1.5"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="username"
+                  placeholder="you@bank.example"
+                  required
+                />
+              </label>
+              <label className="label">
+                Password
+                <input
+                  className="field mt-1.5"
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+              </label>
+              {error ? <p className="text-sm text-[var(--danger)]">{error}</p> : null}
+              <button type="submit" disabled={submitting} className="btn btn-primary w-full py-3">
+                {submitting ? 'Signing in…' : 'Continue'}
+              </button>
+            </form>
+          </div>
+
+          <p className="mt-5 text-center text-sm text-[var(--muted)]">
+            New here?{' '}
+            <Link to="/help" className="link-accent">
+              Read the product guide
+            </Link>{' '}
+            before signing in.
+          </p>
+        </div>
+      </section>
     </div>
   )
 }

@@ -36,12 +36,17 @@ export function InvestigationsPage() {
     <div>
       <PageHeader
         title="Investigations"
-        subtitle="Open a case to walk the five analyst questions with agent evidence and STR drafts."
+        subtitle="Open a case to review evidence, agent findings, and the analyst checklist."
+        actions={
+          <Link to="/guide" className="btn btn-secondary">
+            How cases work
+          </Link>
+        }
       />
 
-      <div className="mb-4">
+      <div className="mb-5">
         <select
-          className="border border-[var(--line)] bg-white/70 px-3 py-2 text-sm"
+          className="field !w-auto min-w-[220px]"
           value={status}
           onChange={(e) => setStatus(e.target.value)}
         >
@@ -53,46 +58,43 @@ export function InvestigationsPage() {
         </select>
       </div>
 
-      {error ? <EmptyState title="Could not load investigations" detail={error} /> : null}
-      {loading ? <p className="text-sm text-[var(--muted)]">Loading…</p> : null}
+      {error ? <EmptyState title="Unable to load investigations" detail={error} /> : null}
+      {loading ? <p className="text-sm text-[var(--muted)]">Loading cases…</p> : null}
       {!loading && !error && items.length === 0 ? (
         <EmptyState
-          title="No investigations in this filter"
-          detail="Ingest a high-risk transaction or change the status filter."
+          title="No cases in this filter"
+          detail="Change the status filter, or wait for a high-risk payment to open an investigation."
         />
       ) : null}
 
       {items.length > 0 ? (
-        <div className="surface overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-sm">
-            <thead className="border-b border-[var(--line)] text-[var(--muted)]">
+        <div className="table-wrap">
+          <table className="data-table min-w-[780px]">
+            <thead>
               <tr>
-                <th className="px-4 py-3 font-medium">Reference</th>
-                <th className="px-4 py-3 font-medium">Initial score</th>
-                <th className="px-4 py-3 font-medium">Status</th>
-                <th className="px-4 py-3 font-medium">Risk level</th>
-                <th className="px-4 py-3 font-medium">Created</th>
+                <th>Case</th>
+                <th>Initial score</th>
+                <th>Status</th>
+                <th>Risk level</th>
+                <th>Opened</th>
               </tr>
             </thead>
             <tbody>
               {items.map((inv) => (
-                <tr key={inv.id} className="border-b border-[var(--line)] last:border-0">
-                  <td className="px-4 py-3">
-                    <Link
-                      to={`/investigations/${inv.id}`}
-                      className="font-medium text-[var(--teal)] hover:underline"
-                    >
+                <tr key={inv.id}>
+                  <td>
+                    <Link to={`/investigations/${inv.id}`} className="link-accent">
                       {inv.investigation_reference}
                     </Link>
                   </td>
-                  <td className="mono px-4 py-3">{inv.initial_risk_score}</td>
-                  <td className="px-4 py-3">
+                  <td className="mono font-medium">{inv.initial_risk_score}</td>
+                  <td>
                     <StatusBadge value={inv.investigation_status} />
                   </td>
-                  <td className="px-4 py-3">
+                  <td>
                     <StatusBadge value={inv.investigation_risk_level} />
                   </td>
-                  <td className="mono px-4 py-3 text-[var(--muted)]">
+                  <td className="mono text-[var(--muted)]">
                     {new Date(inv.created_at).toLocaleString()}
                   </td>
                 </tr>

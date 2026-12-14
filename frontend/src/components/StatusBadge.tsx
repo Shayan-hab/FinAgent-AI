@@ -1,30 +1,31 @@
 const TONES: Record<string, { bg: string; fg: string }> = {
-  draft: { bg: '#efe4cf', fg: '#7a5418' },
-  approved: { bg: '#d7e8dc', fg: '#2f6b4f' },
-  rejected: { bg: '#f0d6d2', fg: '#a33b2d' },
-  superseded: { bg: '#e2e6e7', fg: '#5c6e71' },
-  pending: { bg: '#e2e6e7', fg: '#5c6e71' },
-  running: { bg: '#d7ebea', fg: '#1a6b6a' },
-  awaiting_review: { bg: '#efe4cf', fg: '#7a5418' },
-  reinvestigation: { bg: '#e4dff0', fg: '#4a3f6b' },
-  completed: { bg: '#d7e8dc', fg: '#2f6b4f' },
-  escalated: { bg: '#f0d6d2', fg: '#a33b2d' },
-  inconclusive: { bg: '#e2e6e7', fg: '#5c6e71' },
-  high: { bg: '#f0d6d2', fg: '#a33b2d' },
-  critical: { bg: '#f0d6d2', fg: '#8a2a1e' },
-  medium: { bg: '#efe4cf', fg: '#7a5418' },
-  low: { bg: '#d7e8dc', fg: '#2f6b4f' },
-  suspicious: { bg: '#efe4cf', fg: '#7a5418' },
-  confirmed: { bg: '#d7ebea', fg: '#1a6b6a' },
-  not_submitted: { bg: '#d7ebea', fg: '#1a6b6a' },
+  draft: { bg: 'var(--warn-bg)', fg: 'var(--warn)' },
+  approved: { bg: 'var(--ok-bg)', fg: 'var(--ok)' },
+  rejected: { bg: 'var(--danger-bg)', fg: 'var(--danger)' },
+  superseded: { bg: 'var(--info-bg)', fg: 'var(--muted)' },
+  pending: { bg: 'var(--info-bg)', fg: 'var(--muted)' },
+  running: { bg: 'var(--accent-soft)', fg: 'var(--accent)' },
+  awaiting_review: { bg: 'var(--warn-bg)', fg: 'var(--warn)' },
+  reinvestigation: { bg: 'var(--info-bg)', fg: 'var(--navy-soft)' },
+  completed: { bg: 'var(--ok-bg)', fg: 'var(--ok)' },
+  escalated: { bg: 'var(--danger-bg)', fg: 'var(--danger)' },
+  inconclusive: { bg: 'var(--info-bg)', fg: 'var(--muted)' },
+  high: { bg: 'var(--danger-bg)', fg: 'var(--danger)' },
+  critical: { bg: 'var(--danger-bg)', fg: '#7f1d1d' },
+  medium: { bg: 'var(--warn-bg)', fg: 'var(--warn)' },
+  low: { bg: 'var(--ok-bg)', fg: 'var(--ok)' },
+  suspicious: { bg: 'var(--warn-bg)', fg: 'var(--warn)' },
+  confirmed: { bg: 'var(--accent-soft)', fg: 'var(--accent)' },
+  not_submitted: { bg: 'var(--accent-soft)', fg: 'var(--accent)' },
+  failed: { bg: 'var(--danger-bg)', fg: 'var(--danger)' },
 }
 
 export function StatusBadge({ value }: { value?: string | null }) {
   if (!value) return <span className="mono text-sm text-[var(--muted)]">—</span>
-  const tone = TONES[value] ?? { bg: '#e2e6e7', fg: '#5c6e71' }
+  const tone = TONES[value] ?? { bg: 'var(--info-bg)', fg: 'var(--muted)' }
   return (
     <span
-      className="mono inline-block px-2 py-0.5 text-xs tracking-wide"
+      className="mono inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-medium tracking-wide"
       style={{ background: tone.bg, color: tone.fg }}
     >
       {value.replaceAll('_', ' ')}

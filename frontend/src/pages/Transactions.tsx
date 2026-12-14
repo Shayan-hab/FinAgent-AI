@@ -30,14 +30,14 @@ export function TransactionsPage() {
     <div>
       <PageHeader
         title="Transactions"
-        subtitle="Filter by Pakistan payment channel (Raast, IBFT, ATM, branchless, and more)."
+        subtitle="Monitor payments across Pakistan rails and open any item for risk context."
       />
 
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <label className="text-sm text-[var(--muted)]">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <label className="label flex items-center gap-2 !font-semibold">
           Channel
           <select
-            className="ml-2 border border-[var(--line)] bg-white/70 px-3 py-2 text-[var(--ink)]"
+            className="field !w-auto min-w-[200px]"
             value={channel}
             onChange={(e) => setChannel(e.target.value)}
           >
@@ -48,47 +48,44 @@ export function TransactionsPage() {
             ))}
           </select>
         </label>
-        <p className="mono text-sm text-[var(--muted)]">{total} total</p>
+        <p className="mono text-sm text-[var(--muted)]">{total.toLocaleString()} payments</p>
       </div>
 
-      {error ? <EmptyState title="Could not load transactions" detail={error} /> : null}
-      {loading ? <p className="text-sm text-[var(--muted)]">Loading…</p> : null}
+      {error ? <EmptyState title="Unable to load transactions" detail={error} /> : null}
+      {loading ? <p className="text-sm text-[var(--muted)]">Loading payments…</p> : null}
       {!loading && !error && items.length === 0 ? (
         <EmptyState
-          title="No transactions yet"
-          detail="Seed synthetic demo data or ingest a PKR transaction via the API."
+          title="No payments in this view"
+          detail="Try another channel filter, or ingest / seed demo transactions from the backend."
         />
       ) : null}
 
       {items.length > 0 ? (
-        <div className="surface overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="border-b border-[var(--line)] text-[var(--muted)]">
+        <div className="table-wrap">
+          <table className="data-table min-w-[760px]">
+            <thead>
               <tr>
-                <th className="px-4 py-3 font-medium">Reference</th>
-                <th className="px-4 py-3 font-medium">Channel</th>
-                <th className="px-4 py-3 font-medium">Amount (PKR)</th>
-                <th className="px-4 py-3 font-medium">Risk</th>
-                <th className="px-4 py-3 font-medium">When</th>
+                <th>Reference</th>
+                <th>Channel</th>
+                <th>Amount (PKR)</th>
+                <th>Risk</th>
+                <th>Timestamp</th>
               </tr>
             </thead>
             <tbody>
               {items.map((t) => (
-                <tr key={t.id} className="border-b border-[var(--line)] last:border-0">
-                  <td className="px-4 py-3">
-                    <Link className="font-medium text-[var(--teal)] hover:underline" to={`/transactions/${t.id}`}>
+                <tr key={t.id}>
+                  <td>
+                    <Link className="link-accent" to={`/transactions/${t.id}`}>
                       {t.transaction_reference}
                     </Link>
-                    {t.is_synthetic ? (
-                      <span className="ml-2 text-xs text-[var(--muted)]">synthetic</span>
-                    ) : null}
                   </td>
-                  <td className="px-4 py-3">{channelLabel(t.transaction_channel)}</td>
-                  <td className="mono px-4 py-3">{t.amount_pkr}</td>
-                  <td className="px-4 py-3">
+                  <td>{channelLabel(t.transaction_channel)}</td>
+                  <td className="mono font-medium">{Number(t.amount_pkr).toLocaleString()}</td>
+                  <td>
                     <StatusBadge value={t.risk_category} />
                   </td>
-                  <td className="mono px-4 py-3 text-[var(--muted)]">
+                  <td className="mono text-[var(--muted)]">
                     {new Date(t.timestamp).toLocaleString()}
                   </td>
                 </tr>
