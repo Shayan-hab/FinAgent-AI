@@ -1,4 +1,4 @@
-"""Investigation endpoints — LangGraph orchestration (Phase 6)."""
+"""Investigation endpoints — LangGraph orchestration."""
 
 from datetime import UTC, datetime
 from uuid import UUID

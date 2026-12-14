@@ -1,4 +1,4 @@
-# Security Architecture (Pakistan Redesign)
+# Security Architecture
 
 ## Principles
 
@@ -24,7 +24,7 @@
 - Security headers: `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Cache-Control: no-store`.  
 - Request `X-Correlation-ID` propagated on every response.
 
-## Observability (Phase 9)
+## Observability
 
 - Optional OpenTelemetry via `OTEL_ENABLED` + `OTEL_EXPORTER_OTLP_ENDPOINT`.  
 - Optional LangSmith tracing via `LANGSMITH_TRACING` + `LANGSMITH_API_KEY` (off by default).  

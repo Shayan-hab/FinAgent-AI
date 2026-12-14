@@ -1,4 +1,4 @@
-"""Run Phase 10 E2E investigation pipeline tests."""
+"""Run end-to-end investigation pipeline tests."""
 
 from __future__ import annotations
 

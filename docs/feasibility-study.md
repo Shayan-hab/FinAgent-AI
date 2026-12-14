@@ -1,8 +1,7 @@
 # Feasibility Study & Constraints
 
 **Project:** FinAgent-AI — Pakistan-calibrated fraud investigation platform  
-**Phase:** Redesigned Phase 1  
-**Purpose:** Decide what we *will* build, what we *will not*, and why — before writing application code.
+**Purpose:** Scope decisions — what v1 includes, excludes, and why.
 
 ---
 
@@ -189,13 +188,13 @@ For every suspicious demo transaction, the running system must answer:
 
 ## 9. Recommendation
 
-**Proceed to redesigned Phase 1 documentation freeze**, then Phase 2 backend, with:
+Ship v1 as a Pakistan-calibrated investigation platform with:
 
 - Pakistan schema + STR HITL as core  
 - Hybrid agents as core  
 - Tier C synthetic generator as core  
-- PaySim research pipeline as first public dataset  
+- PaySim research pipeline as the first public dataset  
 - MoMTSim typology mapping as documentation + selective scenario inspiration  
 - BankSim / IEEE-CIS as optional later pipelines  
 
-Do **not** block Phase 2 on downloading every external dataset.
+Do **not** claim bank microdata authenticity or FMU/regulatory approval.

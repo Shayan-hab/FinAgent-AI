@@ -1,34 +1,25 @@
-# FinAgent-AI Frontend (Phase 8)
+# FinAgent-AI Frontend
 
 React + TypeScript + Vite + Tailwind analyst workbench.
 
 ## Pages
 
-- **Login** — JWT auth against `/api/v1/auth`
-- **Dashboard** — live Postgres aggregates
-- **Transactions** — Pakistan channel filters (Raast, IBFT, ATM, …)
-- **Investigations** — five-question case view + start LangGraph agents
-- **STR Review** — draft HITL (approve / reject / edit / reinvestigate / escalate / inconclusive)
-
-STR language only (not SAR). Drafts are never auto-submitted to FMU.
+- Login
+- Dashboard
+- Transactions (Pakistan channel filters)
+- Investigations (five-question case view)
+- STR Review (HITL actions)
+- Help / product guide
 
 ## Develop
 
-```powershell
-cd frontend
+```bash
 npm install
 npm run dev
 ```
 
-App: http://localhost:5173  
-API proxy: `/api` → `http://localhost:8000`
+App: http://127.0.0.1:5173 (proxies `/api` → `http://localhost:8000`)
 
-Demo analyst: `analyst@example.com` / `ChangeMeAnalyst123!`
+## Production image
 
-Optional: set `VITE_API_BASE=http://localhost:8000/api/v1` if not using the Vite proxy.
-
-## Build
-
-```powershell
-npm run build
-```
+Built by root `docker compose` via `frontend/Dockerfile` (nginx serves the SPA and proxies API calls).

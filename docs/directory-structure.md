@@ -1,47 +1,35 @@
-# Proposed Directory Structure (Redesign)
-
-Created starting Phase 2 (except current `docs/` + `ml/` placeholders).
+# Repository structure
 
 ```text
 FinAgent-AI/
 ├── backend/
 │   ├── app/
-│   │   ├── api/v1/              # auth, dashboard, transactions, investigations,
-│   │   │                        # reports (STR), ml, audit, settings
-│   │   ├── agents/              # hybrid agents
-│   │   ├── workflows/           # LangGraph
-│   │   ├── ml/
-│   │   ├── data/
-│   │   │   ├── pipelines/       # paysim/, momtsim/, banksim/, ieee_cis/
-│   │   │   ├── synthetic/       # PK generator
-│   │   │   └── cards/
-│   │   ├── tools/
-│   │   ├── integrations/        # llm/, threat_intelligence/
-│   │   ├── models/              # ORM (incl. str_drafts)
-│   │   ├── schemas/
-│   │   ├── services/
-│   │   ├── repositories/
-│   │   ├── core/
-│   │   ├── database/
-│   │   └── main.py
+│   │   ├── api/v1/           # auth, dashboard, transactions, investigations,
+│   │   │                    # reports (STR), ml, features, audit, settings
+│   │   ├── agents/           # hybrid investigation agents
+│   │   ├── workflows/        # LangGraph orchestration
+│   │   ├── ml/               # train / predict / explain
+│   │   ├── data/             # synthetic generator + research pipelines
+│   │   ├── tools/            # allowlisted read-only agent tools
+│   │   ├── integrations/     # LLM + threat intelligence adapters
+│   │   ├── models/           # SQLAlchemy ORM
+│   │   ├── schemas/          # Pydantic API schemas
+│   │   ├── services/         # business logic
+│   │   ├── observability/    # OTel + LangSmith hooks
+│   │   ├── core/             # config, auth, masking, rate limits
+│   │   └── database/         # Postgres + Redis clients
 │   ├── tests/
 │   ├── migrations/
-│   ├── scripts/                 # seed, generate_pk_synthetic, train_*
+│   ├── scripts/              # seed, train, e2e runner
 │   ├── requirements.txt
 │   └── Dockerfile
-├── frontend/                    # STR review page; PK channel filters
+├── frontend/                 # React analyst workbench
 ├── ml/
-│   ├── datasets/                # gitignored bulk
-│   ├── artifacts/
-│   ├── notebooks/
-│   └── README.md
+│   ├── artifacts/            # model binaries gitignored; metadata tracked
+│   ├── datasets/             # bulk data gitignored
+│   └── notebooks/
 ├── docs/
-│   ├── feasibility-study.md
-│   ├── pakistan-banking-data.md
-│   ├── architecture.md
-│   ├── ...
 ├── docker-compose.yml
-├── .env.example
-├── .gitignore
+├── LICENSE
 └── README.md
 ```

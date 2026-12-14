@@ -1,4 +1,4 @@
-"""Process-local LangGraph checkpointer (Phase 6).
+"""Process-local LangGraph checkpointer.
 
 Production durability can move to Postgres/Redis checkpointers in a later phase.
 """

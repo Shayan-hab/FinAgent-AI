@@ -38,12 +38,16 @@ frontend/.vite/
 *.log
 npm-debug.log*
 
-# IDE / OS
+# IDE / OS / local agent tooling
 .idea/
 .vscode/
+.cursor/
+.grok/
 *.swp
 .DS_Store
 Thumbs.db
+agent-transcripts/
+**/cursor_agent_stores/
 
 # Docker / local volumes
 postgres_data/

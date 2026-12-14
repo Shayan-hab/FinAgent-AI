@@ -1,20 +1,10 @@
-# System Architecture (Pakistan Redesign)
-
-## Project
+# System Architecture
 
 **FinAgent-AI** — Pakistan-calibrated, evidence-driven multi-agent fraud **investigation** platform for banks and DFIs operating in Pakistan.
 
 Not a generic US/EU detector with `currency=PKR`. Schema, channels, scenarios, agents, and reporting are designed around Pakistan’s digital payment and AML/CFT workflow (Raast, 1LINK/IBFT, branchless banking, STR/goAML-oriented drafts).
 
-## Inspection Result
-
-| Item | Status |
-|------|--------|
-| Repository | Greenfield (docs only from Phase 1) |
-| Application code | Not started |
-| This revision | Feasibility-driven Phase 1 redesign |
-
-See also: [feasibility-study.md](feasibility-study.md), [pakistan-banking-data.md](pakistan-banking-data.md).
+See also: [feasibility-study.md](feasibility-study.md), [pakistan-banking-data.md](pakistan-banking-data.md), [operations.md](operations.md).
 
 ---
 

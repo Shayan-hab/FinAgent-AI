@@ -1,4 +1,4 @@
-"""Direct agent runner (Phase 5) + context helpers used by LangGraph (Phase 6)."""
+"""Direct agent runner and context helpers used by LangGraph workflows."""
 
 from __future__ import annotations
 

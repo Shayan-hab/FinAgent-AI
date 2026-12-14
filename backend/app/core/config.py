@@ -59,7 +59,7 @@ class Settings(BaseSettings):
     str_template_id: str = "pk_fmu_str_prep_v1"
     str_auto_submit: bool = False
 
-    # Observability / security (Phase 9)
+    # Observability / security
     otel_enabled: bool = False
     otel_service_name: str = "finagent-backend"
     otel_exporter_otlp_endpoint: str | None = None

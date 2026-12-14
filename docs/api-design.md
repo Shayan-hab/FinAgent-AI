@@ -1,19 +1,16 @@
-# API Design (`/api/v1`) — Pakistan Redesign
+# API Design (`/api/v1`)
 
 Auth: JWT Bearer. RBAC on backend.  
-Amounts: decimal-safe. Default currency PKR.
+Amounts: decimal-safe. Default currency PKR.  
+Dashboard and report copy uses investigation / STR language (not US SAR).
 
 ---
 
 ## System / Auth / Dashboard
 
-Unchanged in spirit from prior design:
-
 - `GET /health`, `GET /ready`, `GET /api/v1/system/status`  
 - `POST /api/v1/auth/login|refresh`, `GET /api/v1/auth/me`  
-- Dashboard aggregates from DB only (no hardcoded KPIs)  
-
-Dashboard copy uses investigation / STR language (not SAR).
+- Dashboard aggregates from DB only (no hardcoded KPIs)
 
 ---
 

@@ -1,147 +1,148 @@
 # FinAgent-AI
 
-**Pakistan-calibrated, evidence-driven multi-agent fraud investigation platform**
+**Pakistan-calibrated multi-agent fraud investigation platform**
 
-Built for banks and DFIs operating in Pakistan — Raast, 1LINK/IBFT, branchless banking, ATM/POS, and related channels — with **STR preparation drafts** (FMU/goAML-informed), not a US SAR clone with PKR pasted on.
+FinAgent-AI helps bank fraud teams investigate suspicious digital payments across Raast, IBFT/1LINK, branchless banking, ATM, POS, and related channels. It combines ML risk scoring, specialist investigation agents, evidence correlation, and human-approved **STR preparation drafts** (FMU/goAML-informed).
 
-The platform answers five questions on every suspicious case:
+> **Disclaimer:** Not an SBP- or FMU-approved product. STR outputs are preparation drafts only and are never auto-submitted to FMU. Synthetic demo data is labeled and does not belong to any real Pakistani bank.
 
-1. Why did the ML model flag this transaction?  
-2. What did each investigation agent discover?  
-3. What evidence supports or contradicts suspicion?  
-4. Why did the system reach its assessment?  
+---
+
+## Why it exists
+
+A model score alone is not enough for an analyst to act. FinAgent-AI turns a high-risk payment into an evidence-backed case that answers:
+
+1. Why did the model flag this payment?
+2. What did each investigation agent discover?
+3. Which evidence supports or contradicts suspicion?
+4. Why did the system reach this assessment?
 5. What should the analyst review before deciding?
 
 ---
 
-## Current status: Phase 10 complete (handover-ready)
+## Product capabilities
 
-| Check | Result |
-|-------|--------|
-| Backend + auth + ML | Phases 2–3 |
-| Redis feature store | Phase 4 |
-| Hybrid agents + LangGraph | Phases 5–6 |
-| STR drafts + HITL | Phase 7 |
-| Frontend workbench | Phase 8 |
-| Observability & security | Phase 9 |
-| E2E + Docker + handover | Phase 10 — full compose (API + UI), `pytest -m e2e`, [handover.md](docs/handover.md) |
-| Regulatory claim | **None** — not SBP/FMU approved |
+| Area | What you get |
+|------|----------------|
+| **Transaction monitoring** | PKR ingest, Pakistan channel/rail vocabulary, risk categories |
+| **ML scoring** | Tier C ops model (XGBoost) with SHAP-style top features |
+| **Investigation agents** | Customer, IP/TI, device, transaction/auth (SQL/Python first) |
+| **Correlation** | Configurable rules engine + optional LLM narrative assist |
+| **Orchestration** | LangGraph workflow with checkpoints and human-in-the-loop |
+| **STR Review** | Versioned drafts: approve, reject, edit, escalate, reinvestigate |
+| **Workbench UI** | Analyst dashboard, channel filters, case view, Help guide |
+| **Security** | JWT/RBAC, rate limits, PII masking, prompt-injection hardening |
 
-### Phase 3 — train & verify
+---
 
-```powershell
-cd C:\Users\Dell\Desktop\FinAgent-AI\backend
-.\.venv\Scripts\Activate.ps1
-python -m scripts.train_pk_ops
-python -m scripts.seed_synthetic_demo
-# optional research model:
-# python -m scripts.download_paysim
-# python -m scripts.train_paysim
-uvicorn app.main:app --reload --port 8000
+## Quick start
+
+### Full stack (Docker)
+
+```bash
+cp .env.example .env
+docker compose up --build
 ```
 
-### Phase 2 — run locally
+| Service | URL |
+|---------|-----|
+| Analyst UI | http://localhost:8080 |
+| API docs | http://localhost:8000/docs |
+| Health | http://localhost:8000/health |
 
-```powershell
-# 1) Start Postgres + Redis (Docker Desktop must be running)
-cd C:\Users\Dell\Desktop\FinAgent-AI
-docker compose up -d postgres redis   # Postgres on host port 5433
+**Demo accounts** (seeded on startup):
 
-# 2) Backend venv + migrate + seed
+| Role | Email | Password |
+|------|-------|----------|
+| Fraud analyst | `analyst@example.com` | `ChangeMeAnalyst123!` |
+| Admin | `admin@example.com` | `ChangeMeAdmin123!` |
+
+### Local development
+
+```bash
+# Infrastructure
+docker compose up -d postgres redis
+
+# Backend
 cd backend
-.\.venv\Scripts\Activate.ps1   # or: python -m venv .venv && pip install -r requirements.txt
+python -m venv .venv
+# Windows: .\.venv\Scripts\Activate.ps1
+source .venv/bin/activate
+pip install -r requirements.txt
 alembic upgrade head
 python -m scripts.seed_users
+python -m scripts.train_pk_ops   # if model artifact missing
 uvicorn app.main:app --reload --port 8000
 
-# 3) Checks
-# GET http://localhost:8000/health
-# GET http://localhost:8000/docs
-# POST /api/v1/auth/login  admin@example.com / ChangeMeAdmin123!
-```
-
-### Full stack (Phase 10)
-
-```powershell
-cd C:\Users\Dell\Desktop\FinAgent-AI
-docker compose up --build
-# UI  http://localhost:8080
-# API http://localhost:8000/docs
-# Login: analyst@example.com / ChangeMeAnalyst123!
-```
-
-### Phase 8 — frontend (dev)
-
-```powershell
-cd C:\Users\Dell\Desktop\FinAgent-AI\frontend
+# Frontend
+cd ../frontend
 npm install
-npm run dev
-# http://127.0.0.1:5173  (proxies /api → :8000)
+npm run dev   # http://127.0.0.1:5173
 ```
 
-### E2E test
+---
 
-```powershell
+## Repository layout
+
+```text
+FinAgent-AI/
+├── backend/          # FastAPI API, agents, ML, migrations, tests
+├── frontend/         # React analyst workbench
+├── docs/             # Architecture, data, security, operations
+├── ml/               # Artifacts & datasets (binaries gitignored)
+├── docker-compose.yml
+└── README.md
+```
+
+---
+
+## Documentation
+
+| Document | Purpose |
+|----------|---------|
+| [docs/operations.md](docs/operations.md) | Runbook, demos, configuration |
+| [docs/architecture.md](docs/architecture.md) | System design |
+| [docs/agent-workflow.md](docs/agent-workflow.md) | Agents, rules, LangGraph, STR |
+| [docs/pakistan-banking-data.md](docs/pakistan-banking-data.md) | Data tiers A–D |
+| [docs/ml-pipeline.md](docs/ml-pipeline.md) | Ops vs research models |
+| [docs/api-design.md](docs/api-design.md) | REST contracts |
+| [docs/database-design.md](docs/database-design.md) | Schema |
+| [docs/security.md](docs/security.md) | AuthZ, masking, limits |
+| [docs/feasibility-study.md](docs/feasibility-study.md) | Scope decisions |
+| [docs/roadmap.md](docs/roadmap.md) | Future enhancements |
+
+---
+
+## Testing
+
+```bash
 cd backend
-.\.venv\Scripts\pytest -m e2e -q
-# or: python -m scripts.run_e2e
+pytest -q -m "not e2e"     # unit / component
+pytest -q -m e2e           # full pipeline (Postgres + trained model required)
 ```
 
-### Core docs
-
-| Doc | Purpose |
-|-----|---------|
-| [handover.md](docs/handover.md) | **Start here for operators / handoff** |
-| [feasibility-study.md](docs/feasibility-study.md) | What we will / will not build |
-| [pakistan-banking-data.md](docs/pakistan-banking-data.md) | Tiers A–D, licenses, generator, features |
-| [architecture.md](docs/architecture.md) | Modular monolith + hybrid agents |
-| [agent-workflow.md](docs/agent-workflow.md) | LangGraph + rules + STR |
-| [database-design.md](docs/database-design.md) | PK schema |
-| [api-design.md](docs/api-design.md) | REST contracts |
-| [ml-pipeline.md](docs/ml-pipeline.md) | Ops vs research models |
-| [development-roadmap.md](docs/development-roadmap.md) | Phases 2–10 |
-| [security.md](docs/security.md) | Security + disclaimers |
-
-Platform phases **1–10 are complete**. Use [handover.md](docs/handover.md) for runbooks and known limitations.
+```bash
+cd frontend
+npm run build
+```
 
 ---
 
-## Feasibility snapshot
+## Data tiers (do not conflate)
 
-| Approach | Decision |
-|----------|----------|
-| Hybrid agents (code/SQL first; LLM for coordinator/correlation assist/STR) | **Adopted** |
-| Progressive ML: international → PK-calibrated → bank-specific | **Adopted** |
-| Tier C PK synthetic graph as E2E + ops ML default (until Tier D) | **Adopted** |
-| Separate PaySim research pipeline (not merged) | **Adopted** |
-| Bank ingest path so a real bank can train/swap its own model | **Adopted** (interface in v1) |
-| Blind-merge PaySim+IEEE+BankSim+MoMTSim | **Rejected** |
-| SBP aggregates as txn training rows | **Rejected** (calibration only) |
-| Auto-submit STR to FMU | **Rejected** |
-| IEEE-CIS as primary PK model | **Rejected** (optional weak-fit benchmark) |
-| BankSim | Optional only (**NC** license) |
-
-### How to read the ML story
-
-We do **not** have real Pakistani bank microdata in the open project. So we train methodology models on international public data, localize with Pakistan-calibrated synthetic data (shaped by public SBP aggregates), and keep a clear **Tier D** path: when a bank provides authorized data, train a bank-scoped model on the same feature schema and activate it — the investigation/STR system does not need to be rebuilt. Details: [docs/ml-pipeline.md](docs/ml-pipeline.md).
+1. **Public research data** (e.g. PaySim) — methodology only  
+2. **Official Pakistani aggregates** (SBP) — calibration knobs, not microdata  
+3. **Synthetic Pakistani banking graph** — default demo and ops model  
+4. **Real bank data** — authorized Tier D path; interface ready, not included in v1  
 
 ---
 
-## Stack (planned)
+## Stack
 
-Python 3.11 · FastAPI · PostgreSQL · Redis · XGBoost/LightGBM · SHAP · LangGraph · React/TS/Vite/Tailwind/shadcn · Docker Compose · OpenTelemetry · LangSmith (optional)
-
----
-
-## Data tiers (never conflate)
-
-1. **Public research data** (PaySim, …)  
-2. **Official Pakistani aggregates** (SBP reviews — calibration only)  
-3. **Synthetic Pakistani banking data** (default demo)  
-4. **Real bank data** (future authorized — not in v1)
+Python 3.11 · FastAPI · PostgreSQL · Redis · XGBoost · SHAP · LangGraph · React · TypeScript · Vite · Tailwind · Docker Compose · OpenTelemetry (optional)
 
 ---
 
-## Disclaimer
+## License
 
-Synthetic records are labeled synthetic. They do not belong to real Pakistani banks. STR drafts are not filed reports. This software is not an officially approved SBP or FMU system.
+MIT — see [LICENSE](LICENSE).

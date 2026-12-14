@@ -1,4 +1,4 @@
-"""Investigation coordinator — planning and gap analysis (LangGraph wiring in Phase 6)."""
+"""Investigation coordinator — planning and gap analysis."""
 
 from __future__ import annotations
 

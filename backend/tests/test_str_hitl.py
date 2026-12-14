@@ -1,4 +1,4 @@
-"""Phase 7: STR draft HITL unit tests."""
+"""STR draft HITL unit tests."""
 
 from __future__ import annotations
 

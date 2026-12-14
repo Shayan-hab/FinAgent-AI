@@ -245,7 +245,7 @@ def generate_internal_report_and_str_draft(state: InvestigationState) -> dict[st
 
 
 def human_review_node(state: InvestigationState) -> dict[str, Any]:
-    """Pause for analyst HITL. Full approve/edit persistence lands in Phase 7."""
+    """Pause for analyst HITL. Approve/edit persistence is handled by STR HITL services."""
     from langgraph.types import interrupt
 
     decision = interrupt(

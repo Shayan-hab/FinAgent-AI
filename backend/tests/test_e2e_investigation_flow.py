@@ -1,4 +1,4 @@
-"""Phase 10 E2E: login → Raast txn → ML → agents → evidence → STR → decision → audit."""
+"""E2E: login → Raast txn → ML → agents → evidence → STR → decision → audit."""
 
 from __future__ import annotations
 

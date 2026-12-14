@@ -1,4 +1,4 @@
-"""STR draft report endpoints — HITL actions (Phase 7). Never submits to FMU."""
+"""STR draft report endpoints — HITL actions. Never submits to FMU."""
 
 from uuid import UUID
 

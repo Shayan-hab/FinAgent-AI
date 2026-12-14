@@ -1,4 +1,4 @@
-"""Phase 5: hybrid agent unit tests."""
+"""Hybrid agent unit tests."""
 
 from __future__ import annotations
 

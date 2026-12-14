@@ -1,4 +1,4 @@
-"""Phase 4: Redis feature store unit tests (fakeredis)."""
+"""Redis feature store unit tests (fakeredis)."""
 
 from __future__ import annotations
 

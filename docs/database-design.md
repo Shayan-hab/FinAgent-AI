@@ -1,4 +1,4 @@
-# Database Design (Pakistan)
+# Database Design
 
 PostgreSQL is authoritative. Redis is cache/feature store only.  
 Amounts: `NUMERIC(18, 4)` — never float. Default currency **PKR**.

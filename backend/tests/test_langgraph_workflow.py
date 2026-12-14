@@ -1,4 +1,4 @@
-"""Phase 6: LangGraph orchestration unit tests."""
+"""LangGraph orchestration unit tests."""
 
 from __future__ import annotations
 

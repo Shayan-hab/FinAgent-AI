@@ -1,4 +1,4 @@
-"""LangGraph investigation orchestration (Phase 6)."""
+"""LangGraph investigation orchestration."""
 
 from app.workflows.demo_scenarios import list_demo_scenarios
 from app.workflows.graph import compile_investigation_graph, get_compiled_graph

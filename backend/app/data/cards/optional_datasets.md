@@ -1,6 +1,6 @@
 # Optional Tier A dataset stubs
 
-These pipelines are **non-blocking** for Phase 3.
+These pipelines are optional research add-ons and are not required for the default ops model.
 
 | Dataset | Status | Notes |
 |---------|--------|-------|

@@ -1,4 +1,4 @@
-"""Phase 3: synthetic generator + ops model training/prediction."""
+"""Synthetic generator + ops model training/prediction."""
 
 from app.data.synthetic.generator import GeneratorConfig, generate_ops_feature_frame
 from app.ml.config import OPS_FEATURE_COLUMNS

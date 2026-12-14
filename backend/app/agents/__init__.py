@@ -1,4 +1,4 @@
-"""Hybrid investigation agents (LangGraph orchestration in Phase 6)."""
+"""Hybrid investigation agents (orchestrated by LangGraph workflows)."""
 
 from app.agents.coordinator import build_investigation_plan, identify_missing_evidence
 from app.agents.correlation_agent import run_correlation_agent

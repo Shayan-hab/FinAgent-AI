@@ -1,4 +1,4 @@
-# ML Pipeline (Pakistan Redesign)
+# ML Pipeline
 
 ## Principles
 
