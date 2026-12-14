@@ -14,17 +14,15 @@ The platform answers five questions on every suspicious case:
 
 ---
 
-## Current status: Phase 4 Redis feature store
+## Current status: Phase 8 frontend workbench
 
 | Check | Result |
 |-------|--------|
 | Backend + auth + ML | Phases 2–3 complete |
 | Redis feature store | Versioned keys, TTL, DB fallback, invalidation |
-| Ingest scoring | Uses Redis/Postgres feature overlay |
-| Feature APIs | `/api/v1/features/status`, customer cache, prediction cache |
-| Hybrid agents + LangGraph | Phases 5–6 (HITL interrupt, background runner) |
-| STR drafts + HITL | Phase 7 (approve/reject/edit/reinvestigate + audit) |
-| Frontend workbench | Phase 8 |
+| Hybrid agents + LangGraph | Phases 5–6 |
+| STR drafts + HITL | Phase 7 |
+| Frontend workbench | Phase 8 — Login, Dashboard, Txns (PK channels), Investigations (5 questions), STR Review |
 | Regulatory claim | **None** — not SBP/FMU approved |
 
 ### Phase 3 — train & verify
@@ -62,6 +60,16 @@ uvicorn app.main:app --reload --port 8000
 
 Or full stack: `docker compose up --build` (runs migrate + seed + API).
 
+### Phase 8 — frontend workbench
+
+```powershell
+cd C:\Users\Dell\Desktop\FinAgent-AI\frontend
+npm install
+npm run dev
+# http://localhost:5173  (proxies /api → :8000)
+# Login: analyst@example.com / ChangeMeAnalyst123!
+```
+
 ### Core docs
 
 | Doc | Purpose |
@@ -76,7 +84,7 @@ Or full stack: `docker compose up --build` (runs migrate + seed + API).
 | [development-roadmap.md](docs/development-roadmap.md) | Phases 2–10 |
 | [security.md](docs/security.md) | Security + disclaimers |
 
-**Next:** reply `Proceed with Phase 2` or request changes.
+**Next:** Phase 9 (observability & security) or request changes.
 
 ---
 

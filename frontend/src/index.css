@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #0f2a2e;
+  --ink-soft: #1c3d42;
+  --teal: #1a6b6a;
+  --teal-bright: #2a8f8d;
+  --sand: #e8dfd0;
+  --sand-deep: #d4c7b0;
+  --paper: #f3eee6;
+  --signal: #c47b2d;
+  --danger: #a33b2d;
+  --ok: #2f6b4f;
+  --muted: #5c6e71;
+  --line: rgba(15, 42, 46, 0.12);
+  --font-ui: "Sora", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-ui);
+  color: var(--ink);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(42, 143, 141, 0.18), transparent 55%),
+    radial-gradient(900px 500px at 100% 0%, rgba(196, 123, 45, 0.12), transparent 50%),
+    linear-gradient(165deg, var(--paper) 0%, #e7efe9 45%, var(--sand) 100%);
+  background-attachment: fixed;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.surface {
+  background: rgba(255, 252, 247, 0.78);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(8px);
+}
+
+.brand-mark {
+  letter-spacing: -0.04em;
+}
