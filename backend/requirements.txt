@@ -34,3 +34,11 @@ kaggle==1.6.17
 # Phase 6 — LangGraph orchestration
 langgraph==1.1.10
 langgraph-checkpoint==2.1.2
+
+# Phase 9 — Observability (optional at runtime; enabled via OTEL_ENABLED)
+opentelemetry-api==1.28.2
+opentelemetry-sdk==1.28.2
+opentelemetry-exporter-otlp-proto-http==1.28.2
+opentelemetry-instrumentation-fastapi==0.49b2
+opentelemetry-instrumentation-asgi==0.49b2
+opentelemetry-util-http==0.49b2

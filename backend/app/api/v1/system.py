@@ -6,6 +6,7 @@ from sqlalchemy import text
 from app.core.config import get_settings
 from app.core.deps import DbSession, RequireAdmin
 from app.database.redis_client import ping_redis
+from app.observability.otel import otel_enabled
 from app.schemas.common import SystemStatusOut
 
 router = APIRouter()
@@ -30,4 +31,8 @@ def system_status(db: DbSession, _: RequireAdmin) -> SystemStatusOut:
         investigation_risk_threshold=settings.investigation_risk_threshold,
         database_ok=database_ok,
         redis_ok=ping_redis(),
+        otel_enabled=otel_enabled(),
+        langsmith_tracing=bool(settings.langsmith_tracing and settings.langsmith_api_key),
+        rate_limit_enabled=settings.rate_limit_enabled,
+        prompt_injection_hardening=settings.prompt_injection_hardening,
     )

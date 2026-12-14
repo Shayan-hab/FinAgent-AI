@@ -59,7 +59,21 @@ class Settings(BaseSettings):
     str_template_id: str = "pk_fmu_str_prep_v1"
     str_auto_submit: bool = False
 
+    # Observability / security (Phase 9)
+    otel_enabled: bool = False
     otel_service_name: str = "finagent-backend"
+    otel_exporter_otlp_endpoint: str | None = None
+
+    langsmith_tracing: bool = False
+    langsmith_api_key: str | None = None
+    langsmith_project: str = "finagent-ai"
+
+    rate_limit_enabled: bool = True
+    rate_limit_auth_per_minute: int = 20
+    rate_limit_ingest_per_minute: int = 60
+    rate_limit_api_per_minute: int = 300
+
+    prompt_injection_hardening: bool = True
 
     @field_validator("str_auto_submit")
     @classmethod

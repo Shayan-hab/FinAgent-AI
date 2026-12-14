@@ -14,7 +14,7 @@ The platform answers five questions on every suspicious case:
 
 ---
 
-## Current status: Phase 8 frontend workbench
+## Current status: Phase 9 observability & security
 
 | Check | Result |
 |-------|--------|
@@ -22,7 +22,8 @@ The platform answers five questions on every suspicious case:
 | Redis feature store | Versioned keys, TTL, DB fallback, invalidation |
 | Hybrid agents + LangGraph | Phases 5–6 |
 | STR drafts + HITL | Phase 7 |
-| Frontend workbench | Phase 8 — Login, Dashboard, Txns (PK channels), Investigations (5 questions), STR Review |
+| Frontend workbench | Phase 8 |
+| Observability & security | Phase 9 — OTel (optional), LangSmith flag, PII masking, rate limits, prompt-injection hardening |
 | Regulatory claim | **None** — not SBP/FMU approved |
 
 ### Phase 3 — train & verify
@@ -84,7 +85,7 @@ npm run dev
 | [development-roadmap.md](docs/development-roadmap.md) | Phases 2–10 |
 | [security.md](docs/security.md) | Security + disclaimers |
 
-**Next:** Phase 9 (observability & security) or request changes.
+**Next:** Phase 10 (E2E tests + Docker + handover) or request changes.
 
 ---
 

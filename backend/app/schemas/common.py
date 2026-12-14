@@ -43,3 +43,7 @@ class SystemStatusOut(BaseModel):
     investigation_risk_threshold: int
     database_ok: bool
     redis_ok: bool
+    otel_enabled: bool = False
+    langsmith_tracing: bool = False
+    rate_limit_enabled: bool = True
+    prompt_injection_hardening: bool = True

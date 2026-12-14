@@ -1,29 +1,60 @@
-"""Structured JSON logging setup."""
+"""Structured JSON logging with PII/secret masking."""
 
+from __future__ import annotations
+
+import json
 import logging
 import sys
 from typing import Any
 
 from app.core.config import get_settings
+from app.core.masking import mask_mapping, mask_text
 
 
 class JsonFormatter(logging.Formatter):
+    _STANDARD = {
+        "name",
+        "msg",
+        "args",
+        "levelname",
+        "levelno",
+        "pathname",
+        "filename",
+        "module",
+        "exc_info",
+        "exc_text",
+        "stack_info",
+        "lineno",
+        "funcName",
+        "created",
+        "msecs",
+        "relativeCreated",
+        "thread",
+        "threadName",
+        "processName",
+        "process",
+        "message",
+        "asctime",
+        "taskName",
+    }
+
     def format(self, record: logging.LogRecord) -> str:
         payload: dict[str, Any] = {
             "level": record.levelname,
             "logger": record.name,
-            "message": record.getMessage(),
+            "message": mask_text(record.getMessage()),
             "time": self.formatTime(record, self.datefmt),
         }
-        if getattr(record, "correlation_id", None):
-            payload["correlation_id"] = record.correlation_id
+        extras = {
+            key: value
+            for key, value in record.__dict__.items()
+            if key not in self._STANDARD and not key.startswith("_")
+        }
+        if extras:
+            payload.update(mask_mapping(extras))
         if record.exc_info:
-            payload["exc_info"] = self.formatException(record.exc_info)
-        # Avoid logging obvious secrets if attached to record
-        for key in ("password", "token", "api_key", "authorization"):
-            if key in payload:
-                payload[key] = "***"
-        return str(payload).replace("'", '"')
+            payload["exc_info"] = mask_text(self.formatException(record.exc_info))
+        return json.dumps(payload, default=str)
 
 
 def configure_logging() -> None:

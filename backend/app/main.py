@@ -10,15 +10,24 @@ from app import __version__
 from app.api.v1 import api_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
+from app.core.middleware import (
+    CorrelationIdMiddleware,
+    RateLimitMiddleware,
+    SecurityHeadersMiddleware,
+)
 from app.database.redis_client import ping_redis
 from app.database.session import SessionLocal
+from app.observability import configure_langsmith, instrument_app, shutdown_otel
 from app.schemas.common import HealthOut, ReadyOut
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI):
+async def lifespan(application: FastAPI):
     configure_logging()
+    configure_langsmith()
+    instrument_app(application)
     yield
+    shutdown_otel()
 
 
 def create_app() -> FastAPI:
@@ -33,6 +42,7 @@ def create_app() -> FastAPI:
         ),
         lifespan=lifespan,
     )
+    # Starlette applies middleware in reverse add order (last added = outermost).
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,
@@ -40,6 +50,10 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    application.add_middleware(SecurityHeadersMiddleware)
+    application.add_middleware(RateLimitMiddleware)
+    application.add_middleware(CorrelationIdMiddleware)
+
     application.include_router(api_router, prefix=settings.api_v1_prefix)
 
     @application.get("/health", response_model=HealthOut, tags=["system"])
