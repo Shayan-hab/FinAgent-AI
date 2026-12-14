@@ -92,18 +92,17 @@ export function DashboardPage() {
           </ul>
         </section>
 
-        <section className="panel bg-[linear-gradient(160deg,#0b1f2a_0%,#143344_55%,#0e7c66_140%)] px-6 py-5 text-[#eef4f7]">
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[rgba(238,244,247,0.55)]">
+        <section className="panel border-[var(--accent)]/25 bg-[var(--accent-soft)] px-6 py-5">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[var(--accent)]">
             New analyst?
           </p>
-          <h2 className="mt-2 text-xl font-extrabold tracking-tight">Start with the product guide</h2>
-          <p className="mt-3 text-sm leading-relaxed text-[rgba(238,244,247,0.72)]">
+          <h2 className="mt-2 text-xl font-extrabold tracking-tight text-[var(--navy)]">
+            Start with the product guide
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
             Learn what problem FinAgent-AI solves, how investigations work, and what each tab is for.
           </p>
-          <Link
-            to="/guide"
-            className="btn mt-5 !border-0 !bg-white !text-[var(--navy)] hover:!bg-[#f3f7f8]"
-          >
+          <Link to="/guide" className="btn btn-primary mt-5">
             Open Help
           </Link>
         </section>
