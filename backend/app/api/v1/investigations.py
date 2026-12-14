@@ -8,15 +8,15 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 
 from app.core.deps import DbSession, RequireAnalystPlus
-from app.core.enums import InvestigationStatus
+from app.core.enums import AnalystDecisionType, InvestigationStatus, UserRole
 from app.models.investigation import AgentExecutionLog, EvidenceRecord, Investigation
 from app.services.investigation_persist import thread_id_for_investigation
+from app.services.str_hitl_service import DISPOSITION_ACTIONS, StrHitlError, apply_investigation_hitl
 from app.workflows.demo_scenarios import list_demo_scenarios
 from app.workflows.graph import get_compiled_graph
 from app.workflows.runner import (
     get_job_status,
     get_workflow_snapshot,
-    resume_investigation,
     run_investigation_graph_sync,
     start_investigation_background,
 )
@@ -172,40 +172,50 @@ def resume_investigation_endpoint(
     investigation_id: UUID,
     body: ResumeInvestigationBody,
     db: DbSession,
-    _: RequireAnalystPlus,
+    analyst: RequireAnalystPlus,
 ) -> dict:
-    """Resume HITL interrupt. Full STR approve/edit versioning arrives in Phase 7."""
+    """Apply STR HITL decision and resume LangGraph checkpoint when available."""
     inv = db.get(Investigation, investigation_id)
     if inv is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Investigation not found")
-    thread_id = inv.langgraph_thread_id or thread_id_for_investigation(inv.id)
-    decision = {
-        "action": body.action,
-        "comments": body.comments,
-        "edits": body.edits,
-    }
-    try:
-        outcome = resume_investigation(thread_id, decision, graph=get_compiled_graph())
-    except Exception as exc:  # noqa: BLE001
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=f"Unable to resume workflow: {exc}",
-        ) from exc
 
-    bundle = outcome["bundle"]
-    inv.investigation_status = bundle.get("investigation_status") or inv.investigation_status
-    inv.iteration_count = int(bundle.get("iteration_count") or inv.iteration_count or 0)
-    inv.updated_at = datetime.now(UTC)
-    db.commit()
+    action = (body.action or "").lower().strip()
+    if action in DISPOSITION_ACTIONS and analyst.role not in {
+        UserRole.ADMIN.value,
+        UserRole.FRAUD_ANALYST.value,
+    }:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Approve/reject/escalate/inconclusive require fraud_analyst or admin",
+        )
+    if action == AnalystDecisionType.EDIT.value and analyst.role not in {
+        UserRole.ADMIN.value,
+        UserRole.FRAUD_ANALYST.value,
+    }:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Edit STR draft requires fraud_analyst or admin",
+        )
+
+    try:
+        result = apply_investigation_hitl(
+            db,
+            inv,
+            analyst,
+            action=action,
+            comments=body.comments,
+            edits=body.edits,
+        )
+    except StrHitlError as exc:
+        raise HTTPException(
+            status_code=exc.status_code,
+            detail={"message": exc.message, "code": exc.code},
+        ) from exc
 
     return {
         "investigation_id": str(investigation_id),
-        "thread_id": thread_id,
-        "status": inv.investigation_status,
-        "interrupted": outcome["interrupted"],
-        "interrupts": outcome["interrupts"],
-        "analyst_decision": bundle.get("analyst_decision"),
-        "note": "HITL decision applied; STR versioning/approve UI completes in Phase 7",
+        "thread_id": inv.langgraph_thread_id or thread_id_for_investigation(inv.id),
+        **result,
     }
 
 

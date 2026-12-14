@@ -8,8 +8,24 @@ from uuid import UUID, uuid4
 
 from sqlalchemy.orm import Session
 
-from app.core.enums import InvestigationStatus
-from app.models.investigation import AgentExecutionLog, EvidenceRecord, Investigation, StrDraft
+from sqlalchemy import func, select
+
+from app.core.enums import FilingStatus, InvestigationStatus, StrReportStatus
+from app.models.investigation import (
+    AgentExecutionLog,
+    EvidenceRecord,
+    Investigation,
+    InvestigationReport,
+    StrDraft,
+)
+from app.services.str_markdown import render_str_markdown
+
+
+def _next_str_version(db: Session, investigation_id: UUID) -> int:
+    current = db.scalar(
+        select(func.max(StrDraft.report_version)).where(StrDraft.investigation_id == investigation_id)
+    )
+    return int(current or 0) + 1
 
 
 def persist_agent_bundle(db: Session, inv: Investigation, bundle: dict[str, Any]) -> None:
@@ -58,18 +74,30 @@ def persist_agent_bundle(db: Session, inv: Investigation, bundle: dict[str, Any]
                 )
             )
 
+    version = _next_str_version(db, inv.id)
     draft = bundle.get("str_draft") or {}
     if draft:
         db.add(
             StrDraft(
                 id=uuid4(),
                 investigation_id=inv.id,
-                report_version=max(1, int(inv.iteration_count or 0) + 1),
+                report_version=version,
                 report_content=draft,
-                report_markdown=None,
+                report_markdown=render_str_markdown(draft),
                 template_id=draft.get("template_id") or "pk_fmu_str_prep_v1",
-                report_status="draft",
-                filing_status="not_submitted",
+                report_status=StrReportStatus.DRAFT.value,
+                filing_status=FilingStatus.NOT_SUBMITTED.value,
+            )
+        )
+
+    internal = bundle.get("internal_report")
+    if internal:
+        db.add(
+            InvestigationReport(
+                id=uuid4(),
+                investigation_id=inv.id,
+                report_version=version,
+                report_content=internal,
             )
         )
 

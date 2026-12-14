@@ -23,7 +23,8 @@ The platform answers five questions on every suspicious case:
 | Ingest scoring | Uses Redis/Postgres feature overlay |
 | Feature APIs | `/api/v1/features/status`, customer cache, prediction cache |
 | Hybrid agents + LangGraph | Phases 5–6 (HITL interrupt, background runner) |
-| STR HITL polish / frontend | Phases 7–8 |
+| STR drafts + HITL | Phase 7 (approve/reject/edit/reinvestigate + audit) |
+| Frontend workbench | Phase 8 |
 | Regulatory claim | **None** — not SBP/FMU approved |
 
 ### Phase 3 — train & verify
